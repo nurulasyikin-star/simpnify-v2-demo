@@ -1,21 +1,30 @@
 "use client";
 
+import { Building2, CalendarDays, Layers, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import type { CompanyStat } from "@/lib/platform/types";
 import { cn } from "@/lib/utils";
 
+const STAT_ICONS: Record<NonNullable<CompanyStat["icon"]>, LucideIcon> = {
+  calendar: CalendarDays,
+  building: Building2,
+  layers: Layers,
+};
+
 export const COMPANY_STATS_BAND_SURFACE_CLASS =
-  "w-full rounded-2xl border border-white/10 bg-[#0a161d] px-4 py-12 md:px-8 md:py-14";
+  "relative w-full overflow-hidden rounded-2xl border border-cyan-300/15 bg-[#06141b]/80 px-4 py-6 shadow-[0_0_40px_-12px_rgba(34,211,238,0.25),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md before:pointer-events-none before:absolute before:inset-x-8 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-cyan-300/40 before:to-transparent md:px-8 md:py-7";
 
 const STAT_ITEM_BASE =
-  "flex flex-col items-center justify-center px-6 py-1 text-center sm:px-8 md:px-10";
+  "flex items-center justify-center gap-4 px-4 py-1 text-left sm:px-6 md:gap-5 md:px-8";
 const STAT_ITEM_DIVIDER =
-  "sm:relative sm:before:pointer-events-none sm:before:absolute sm:before:left-0 sm:before:top-1/2 sm:before:h-[3.25rem] sm:before:w-px sm:before:-translate-y-1/2 sm:before:bg-white/12";
+  "sm:relative sm:before:pointer-events-none sm:before:absolute sm:before:left-0 sm:before:top-1/2 sm:before:h-10 sm:before:w-px sm:before:-translate-y-1/2 sm:before:bg-white/15";
+const STAT_ICON_CLASS =
+  "size-7 shrink-0 text-cyan-300/90 drop-shadow-[0_0_6px_rgba(34,211,238,0.45)] md:size-8";
 const STAT_VALUE_CLASS =
-  "font-serif text-[2.75rem] font-semibold leading-none tabular-nums tracking-tight text-secondary md:text-6xl";
+  "shrink-0 font-sans text-[2.5rem] font-bold leading-none tabular-nums tracking-tight text-cyan-300 drop-shadow-[0_0_14px_rgba(34,211,238,0.35)] md:text-5xl";
 const STAT_LABEL_CLASS =
-  "mt-4 max-w-[11.5rem] font-serif text-[0.8125rem] leading-[1.45] text-platform-muted sm:max-w-xs";
+  "max-w-[11rem] font-sans text-[0.8125rem] leading-snug text-white/80 md:text-sm";
 
 type PlatformStatBarProps = {
   stats: CompanyStat[];
@@ -80,6 +89,7 @@ export function PlatformAnimatedStat({
   value,
   suffix,
   label,
+  icon,
   itemClassName = STAT_ITEM_BASE,
   valueClassName = STAT_VALUE_CLASS,
   labelClassName = STAT_LABEL_CLASS,
@@ -106,8 +116,11 @@ export function PlatformAnimatedStat({
     return () => observer.disconnect();
   }, []);
 
+  const Icon = icon ? STAT_ICONS[icon] : null;
+
   return (
     <li ref={itemRef} className={itemClassName}>
+      {Icon ? <Icon className={STAT_ICON_CLASS} strokeWidth={1.5} aria-hidden /> : null}
       <p className={valueClassName} aria-label={`${value}${suffix ?? ""} ${label}`}>
         <span aria-hidden>{displayValue}</span>
         {suffix ? <span aria-hidden>{suffix}</span> : null}

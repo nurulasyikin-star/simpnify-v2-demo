@@ -309,17 +309,10 @@ export function SosStory({
     >
       <div className="mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-[minmax(260px,0.7fr)_minmax(0,1.3fr)] lg:gap-16">
         <div className="flex flex-col">
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-secondary">
-            Use case · Emergency response
-          </p>
-          <div className="mt-4">{heading}</div>
-          <p className="mt-5 max-w-sm text-sm leading-6 text-white/55">
-            One incident, from the first press of SOS to all clear. Follow it on
-            site and in the control room, or jump to any step.
-          </p>
+          {heading}
         </div>
 
-        <div className="lg:pt-6">
+        <div>
           <FilmFrame details={details} footer={footer}>
             {shouldLoad ? (
               <video

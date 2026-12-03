@@ -44,7 +44,7 @@ export function MediaDetailsTabs({
       <div
         role="tablist"
         aria-label="Show film or details"
-        className="mb-4 inline-flex rounded-full border border-white/20 p-1"
+        className="mb-4 inline-flex items-center gap-0.5 rounded-full bg-white/[0.06] p-1 text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-md"
       >
         {tabs.map((t) => {
           const selected = tab === t.key;
@@ -58,10 +58,10 @@ export function MediaDetailsTabs({
               aria-controls={`${baseId}-${t.key}`}
               onClick={() => setTab(t.key)}
               className={cn(
-                "rounded-full px-5 py-1.5 text-xs font-medium uppercase tracking-[0.14em] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary",
+                "rounded-full px-3.5 py-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary",
                 selected
-                  ? "bg-white/15 text-white"
-                  : "text-white/55 hover:text-white",
+                  ? "bg-gradient-to-b from-[#5ed4e8] to-[#1f7f93] font-semibold text-[#041014] shadow-[0_0_18px_rgba(61,184,207,0.55),inset_0_1px_0_rgba(255,255,255,0.55)]"
+                  : "text-white/75 hover:bg-white/10 hover:text-white",
               )}
             >
               {t.label}

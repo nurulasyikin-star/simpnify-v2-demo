@@ -30,6 +30,7 @@ export type CompanyStat = {
   value: number;
   suffix?: string;
   label: string;
+  icon?: "calendar" | "building" | "layers";
 };
 
 export type LifecycleStage = {

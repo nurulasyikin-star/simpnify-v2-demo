@@ -1007,32 +1007,38 @@ function OpsSplit({
     </>
   );
 
+  // Same grid, spacing and heading treatment as SosStory so every use case lines up.
   return (
     <section
       id={id}
+      aria-label={title.replace(/\n/g, " ")}
       className="scroll-mt-20 bg-black px-6 py-16 md:px-16 md:py-24 lg:px-24"
     >
       <div
-        className={`mx-auto grid max-w-[1440px] items-center gap-8 lg:gap-16 ${
+        className={cn(
+          "mx-auto grid max-w-[1440px] gap-10 lg:gap-16",
           flip
-            ? "lg:grid-cols-[minmax(0,1.3fr)_minmax(240px,0.7fr)]"
-            : "lg:grid-cols-[minmax(240px,0.7fr)_minmax(0,1.3fr)]"
-        }`}
-      >
-        <Headline
-          unstyled
-          text={title}
-          className={`text-[clamp(3.25rem,6.5vw,5.75rem)] font-semibold leading-[0.9] tracking-[-0.04em] ${
-            flip ? "lg:order-2" : ""
-          }`}
-        />
-        {details ? (
-          <MediaDetailsTabs details={details} frameClassName={frameClass}>
-            {media}
-          </MediaDetailsTabs>
-        ) : (
-          <div className={frameClass}>{media}</div>
+            ? "lg:grid-cols-[minmax(0,1.3fr)_minmax(260px,0.7fr)]"
+            : "lg:grid-cols-[minmax(260px,0.7fr)_minmax(0,1.3fr)]",
         )}
+      >
+        {/* Title top-aligns with the Video/Details tabs; on mobile it always comes first. */}
+        <div className={cn("flex flex-col", flip && "lg:order-last")}>
+          <Headline
+            unstyled
+            text={title}
+            className="text-[clamp(2.5rem,4.5vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.04em]"
+          />
+        </div>
+        <div>
+          {details ? (
+            <MediaDetailsTabs details={details} frameClassName={frameClass}>
+              {media}
+            </MediaDetailsTabs>
+          ) : (
+            <div className={frameClass}>{media}</div>
+          )}
+        </div>
       </div>
     </section>
   );
@@ -1273,32 +1279,13 @@ function LandingGothamScrollBody() {
         </>
       )}
       <SectionGap />
-      <section
+      <OpsSplit
         id="scroll-mobile"
-        aria-label="The patrol answers in hand"
-        className="scroll-mt-20 border-t border-white/10 bg-black px-6 pb-6 pt-16 md:px-16 md:pb-8 md:pt-24"
+        title={"The patrol\nanswers in hand"}
+        details={FILM_DETAILS.patrol}
       >
-        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-secondary">
-          Mobile apps
-        </p>
-        <Headline
-          unstyled
-          text={"The patrol\nanswers in hand"}
-          className="mt-4 max-w-5xl text-[clamp(2.6rem,5.5vw,5.25rem)] font-medium leading-[0.92] tracking-[-0.03em]"
-        />
-        {/* Cap the width so the 16:9 film's height fits below the sticky header; the phone stays fully visible. */}
-        <MediaDetailsTabs
-          details={FILM_DETAILS.patrol}
-          className="mx-auto mt-8 w-full max-w-[calc((100svh-11rem)*16/9)] md:mt-10"
-          frameClassName="aspect-video w-full overflow-hidden rounded-[10px] bg-[#0b0b0b] shadow-[0_0_28px_rgba(61,184,207,0.45),0_12px_40px_rgba(0,0,0,0.6)]"
-        >
-          <Frame
-            src={MEDIA.patrol}
-            video
-            poster={MEDIA.patrolPoster}
-          />
-        </MediaDetailsTabs>
-      </section>
+        <Frame src={MEDIA.patrol} video poster={MEDIA.patrolPoster} />
+      </OpsSplit>
       <SectionGap />
       <SosStory
         id="scroll-use-cases"
@@ -1309,13 +1296,12 @@ function LandingGothamScrollBody() {
           <Headline
             unstyled
             text={"SOS\nin the field"}
-            className="text-[clamp(3.25rem,6.5vw,5.75rem)] font-semibold leading-[0.9] tracking-[-0.04em]"
+            className="text-[clamp(2.5rem,4.5vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.04em]"
           />
         }
       />
       <OpsSplit
         title={"Perimeter\nintrusion"}
-        flip
         details={FILM_DETAILS.perimeter}
       >
         <PerimeterLiveAlert />

@@ -21,14 +21,17 @@ export const COMPANY_STATS: CompanyStat[] = [
     value: 10,
     suffix: "+",
     label: "Years delivering unified security platforms",
+    icon: "calendar",
   },
   {
     value: 4,
     label: "Regional offices across ASEAN & Middle East",
+    icon: "building",
   },
   {
     value: 2,
-    label: "Domains — physical security & cyber operations",
+    label: "Domains – physical security & cyber operations",
+    icon: "layers",
   },
 ];
 
