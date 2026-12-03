@@ -1,8 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Pause, Play } from "lucide-react";
 
+import {
+  MediaDetailsTabs,
+  type MediaDetails,
+} from "@/components/media-details-tabs";
 import { cn } from "@/lib/utils";
 
 /**
@@ -53,16 +63,50 @@ function chapterAt(time: number) {
   return index;
 }
 
+const FRAME_CLASS =
+  "relative aspect-video overflow-hidden rounded-[10px] bg-[#0b0b0b] shadow-[0_0_28px_rgba(61,184,207,0.45),0_12px_40px_rgba(0,0,0,0.6)]";
+
+function FilmFrame({
+  details,
+  footer,
+  children,
+}: {
+  details?: MediaDetails;
+  footer: ReactNode;
+  children: ReactNode;
+}) {
+  if (!details) {
+    return (
+      <>
+        <div className={FRAME_CLASS}>{children}</div>
+        {footer}
+      </>
+    );
+  }
+  return (
+    <MediaDetailsTabs
+      details={details}
+      frameClassName={FRAME_CLASS}
+      videoFooter={footer}
+    >
+      {children}
+    </MediaDetailsTabs>
+  );
+}
+
 export function SosStory({
   id,
   heading,
   src,
   poster,
+  details,
 }: {
   id?: string;
   heading: ReactNode;
   src: string;
   poster?: string;
+  /** Adds a VIDEO / DETAILS toggle above the film. */
+  details?: MediaDetails;
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -94,12 +138,15 @@ export function SosStory({
     if (!shouldLoad) return;
     const node = videoRef.current;
     if (!node) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     if (reduced) userPaused.current = true;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;
-        if (entry.isIntersecting && !userPaused.current) node.play()?.catch(() => {});
+        if (entry.isIntersecting && !userPaused.current)
+          node.play()?.catch(() => {});
         else node.pause();
       },
       { threshold: 0.25 },
@@ -125,7 +172,11 @@ export function SosStory({
       CHAPTERS.forEach((chapter, i) => {
         const end = CHAPTERS[i + 1]?.start ?? duration;
         const p =
-          i < current ? 1 : i > current ? 0 : (t - chapter.start) / (end - chapter.start);
+          i < current
+            ? 1
+            : i > current
+              ? 0
+              : (t - chapter.start) / (end - chapter.start);
         const scale = `scaleX(${Math.min(1, Math.max(0, p))})`;
         const rail = railRefs.current[i];
         if (rail) rail.style.transform = scale;
@@ -188,6 +239,67 @@ export function SosStory({
 
   const chapter = CHAPTERS[active];
 
+  const footer = (
+    <>
+      {/* Segmented timeline, one segment per chapter, scaled to its length. */}
+      <div
+        className="mt-4 flex gap-1.5"
+        role="group"
+        aria-label="Film chapters"
+      >
+        {CHAPTERS.map((c, i) => {
+          const end = CHAPTERS[i + 1]?.start ?? FALLBACK_DURATION;
+          return (
+            <button
+              key={c.where}
+              type="button"
+              onClick={() => jumpTo(i)}
+              aria-label={`Jump to ${c.where}`}
+              style={{ flexGrow: end - c.start }}
+              className="group basis-0 py-2 text-left"
+            >
+              <span className="block h-[3px] overflow-hidden rounded-full bg-white/12 transition-colors group-hover:bg-white/25">
+                <span
+                  ref={(el) => {
+                    railRefs.current[i] = el;
+                  }}
+                  className={cn(
+                    "block h-full origin-left rounded-full",
+                    i === CHAPTERS.length - 1
+                      ? "bg-emerald-400"
+                      : "bg-secondary",
+                  )}
+                  style={{ transform: "scaleX(0)" }}
+                />
+              </span>
+              <span
+                className={cn(
+                  "mt-2 hidden truncate text-[10px] font-medium uppercase tracking-[0.18em] transition-colors sm:block",
+                  i === active
+                    ? "text-white"
+                    : "text-white/35 group-hover:text-white/60",
+                )}
+              >
+                {c.where}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Chapters: mobile caption for the active step */}
+      <div className="mt-6 lg:hidden" aria-live="polite">
+        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-secondary">
+          {String(active + 1).padStart(2, "0")} · {chapter.where}
+        </p>
+        <p className="mt-2 text-lg font-medium leading-snug text-white">
+          {chapter.title}
+        </p>
+        <p className="mt-1.5 text-sm leading-6 text-white/55">{chapter.body}</p>
+      </div>
+    </>
+  );
+
   return (
     <section
       ref={sectionRef}
@@ -208,7 +320,7 @@ export function SosStory({
         </div>
 
         <div className="lg:pt-6">
-          <div className="relative aspect-video overflow-hidden rounded-[10px] bg-[#0b0b0b] shadow-[0_0_28px_rgba(61,184,207,0.45),0_12px_40px_rgba(0,0,0,0.6)]">
+          <FilmFrame details={details} footer={footer}>
             {shouldLoad ? (
               <video
                 ref={videoRef}
@@ -228,56 +340,13 @@ export function SosStory({
               aria-label={paused ? "Play film" : "Pause film"}
               className="absolute right-3 top-3 grid size-9 place-items-center rounded-full border border-white/15 bg-black/55 text-white/80 backdrop-blur transition hover:bg-black/75 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary"
             >
-              {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+              {paused ? (
+                <Play className="size-4" />
+              ) : (
+                <Pause className="size-4" />
+              )}
             </button>
-          </div>
-
-          {/* Segmented timeline, one segment per chapter, scaled to its length. */}
-          <div className="mt-4 flex gap-1.5" role="group" aria-label="Film chapters">
-            {CHAPTERS.map((c, i) => {
-              const end = CHAPTERS[i + 1]?.start ?? FALLBACK_DURATION;
-              return (
-                <button
-                  key={c.where}
-                  type="button"
-                  onClick={() => jumpTo(i)}
-                  aria-label={`Jump to ${c.where}`}
-                  style={{ flexGrow: end - c.start }}
-                  className="group basis-0 py-2 text-left"
-                >
-                  <span className="block h-[3px] overflow-hidden rounded-full bg-white/12 transition-colors group-hover:bg-white/25">
-                    <span
-                      ref={(el) => {
-                        railRefs.current[i] = el;
-                      }}
-                      className={cn(
-                        "block h-full origin-left rounded-full",
-                        i === CHAPTERS.length - 1 ? "bg-emerald-400" : "bg-secondary",
-                      )}
-                      style={{ transform: "scaleX(0)" }}
-                    />
-                  </span>
-                  <span
-                    className={cn(
-                      "mt-2 hidden truncate text-[10px] font-medium uppercase tracking-[0.18em] transition-colors sm:block",
-                      i === active ? "text-white" : "text-white/35 group-hover:text-white/60",
-                    )}
-                  >
-                    {c.where}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Chapters: mobile caption for the active step */}
-          <div className="mt-6 lg:hidden" aria-live="polite">
-            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-secondary">
-              {String(active + 1).padStart(2, "0")} · {chapter.where}
-            </p>
-            <p className="mt-2 text-lg font-medium leading-snug text-white">{chapter.title}</p>
-            <p className="mt-1.5 text-sm leading-6 text-white/55">{chapter.body}</p>
-          </div>
+          </FilmFrame>
         </div>
       </div>
     </section>

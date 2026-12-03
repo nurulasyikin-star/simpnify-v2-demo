@@ -14,6 +14,10 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 
 import { EMAIL, OFFICES, toTelHref } from "@/components/contact-offices";
+import {
+  MediaDetailsTabs,
+  type MediaDetails,
+} from "@/components/media-details-tabs";
 import { PerimeterLiveAlert } from "@/components/perimeter-live-alert";
 import { PlatformImage } from "@/components/platform-image";
 import { SosStory } from "@/components/sos-story";
@@ -40,7 +44,7 @@ const MEDIA = {
   sos: publicAsset("/platform/scenarios/SOS-response-demo-refined.mp4"),
   sosPoster: publicAsset("/platform/scenarios/SOS-response-demo-refined-poster.jpg"),
   perimeter: publicAsset("/platform/scenarios/scenario-01-perimeter.webp"),
-  fire: publicAsset("/platform/our-platform-site/digital-twin.png"),
+  fire: publicAsset("/platform/our-platform-site/FIRE_AI_edited_v3.mp4"),
   aura: publicAsset("/platform/aura/AURA.mp4"),
   auraPoster: publicAsset("/platform/aura/AURA-poster.jpg"),
 };
@@ -70,6 +74,47 @@ const MEDIA_WIDTH: Record<string, number> = {
 };
 
 const SIZED_MAX_UPSCALE = 1.15;
+
+/** DETAILS tab copy, written from what each film shows. */
+const FILM_DETAILS = {
+  patrol: {
+    title: "One patrol, three checkpoints, every stop proven",
+    body: "The supervisor assigns a patrol route from the desk and it lands straight on the officer's phone. After a short safety brief the officer starts the patrol and, at each stop, scans the fixed QR label and records the visit while GPS confirms they are inside the checkpoint geofence. Back at the desk, the live dashboard ticks each checkpoint to verified as it happens, and the patrol is marked Completed with the exact time of every visit.",
+    points: [
+      { label: "Assign", text: "Route, officer and time window sent to mobile in one step." },
+      { label: "Verify", text: "QR scan plus GPS geofence at every stop, in order, nothing skipped." },
+      { label: "Prove", text: "3 / 3 checkpoints recorded, timestamped and visible live." },
+    ],
+  },
+  sos: {
+    title: "From one SOS press to all clear",
+    body: "An officer in trouble presses SOS once. Their live location and message reach the control room instantly, where the supervisor reviews the scene and dispatches the nearest responder. Accepted, en route, arrived: every step syncs to the console as the responder moves. The responder's report comes back with GPS, photo, outcome and a full timeline, and closing the case clears the officer's SOS automatically.",
+    points: [
+      { label: "Alert", text: "One press shares live location and a message with the control room." },
+      { label: "Respond", text: "Nearest responder dispatched and tracked step by step, live." },
+      { label: "Close", text: "Evidence-backed report and timeline, ready to print." },
+    ],
+  },
+  // TODO: placeholder copy until the perimeter intrusion film is captured.
+  perimeter: {
+    title: "Perimeter intrusion, verified before anyone moves",
+    body: "A fence sensor trips on the north perimeter and Simpnify raises a priority incident on the console. The nearest camera is pulled into view so the operator can confirm the intrusion, then the closest guard is dispatched with a live ETA. Every sensor event, camera clip and response step is linked to the incident for supervisor review.",
+    points: [
+      { label: "Detect", text: "Fence sensor alarm raised as a P1 incident in seconds." },
+      { label: "Verify", text: "Nearest camera pulled into view to confirm the threat." },
+      { label: "Respond", text: "Closest guard dispatched, evidence linked for review." },
+    ],
+  },
+  fire: {
+    title: "AI fire detection, from alarm to incident report",
+    body: "A fire alarm from a site camera opens a severe incident on the console. The operator accepts it, opens the live stream, and AI flags the fire on the feed so it can be confirmed in seconds. From the same screen the operator activates the remote extinguisher, monitors the fire until it is under control, and resolves the alarm. The incident report is created automatically, with a timestamped SOP action trail and the recorded outcome: fire extinguished.",
+    points: [
+      { label: "Detect", text: "AI confirms fire on the live camera feed at the reported location." },
+      { label: "Act", text: "Remote extinguisher triggered and the fire monitored to control." },
+      { label: "Report", text: "SOP action trail and outcome filed automatically." },
+    ],
+  },
+} satisfies Record<string, MediaDetails>;
 
 export type GothamMode = {
   /** Compositor-only scroll motion, eased; videos pause off screen; no headline drift. */
@@ -937,6 +982,7 @@ function OpsSplit({
   video,
   standIn,
   flip,
+  details,
   children,
 }: {
   id?: string;
@@ -945,8 +991,22 @@ function OpsSplit({
   video?: boolean;
   standIn?: boolean;
   flip?: boolean;
+  details?: MediaDetails;
   children?: ReactNode;
 }) {
+  const frameClass =
+    "relative aspect-video overflow-hidden rounded-[10px] bg-[#0b0b0b] shadow-[0_0_28px_rgba(61,184,207,0.45),0_12px_40px_rgba(0,0,0,0.6)]";
+  const media = (
+    <>
+      {children ?? (src ? <Frame src={src} video={video} /> : null)}
+      {standIn ? (
+        <span className="absolute left-3 top-3 text-[10px] font-medium tracking-[0.16em] text-white/80">
+          STAND-IN STILL
+        </span>
+      ) : null}
+    </>
+  );
+
   return (
     <section
       id={id}
@@ -966,14 +1026,13 @@ function OpsSplit({
             flip ? "lg:order-2" : ""
           }`}
         />
-        <div className="relative aspect-video overflow-hidden rounded-[10px] bg-[#0b0b0b] shadow-[0_0_28px_rgba(61,184,207,0.45),0_12px_40px_rgba(0,0,0,0.6)]">
-          {children ?? (src ? <Frame src={src} video={video} /> : null)}
-          {standIn ? (
-            <span className="absolute left-3 top-3 text-[10px] font-medium tracking-[0.16em] text-white/80">
-              STAND-IN STILL
-            </span>
-          ) : null}
-        </div>
+        {details ? (
+          <MediaDetailsTabs details={details} frameClassName={frameClass}>
+            {media}
+          </MediaDetailsTabs>
+        ) : (
+          <div className={frameClass}>{media}</div>
+        )}
       </div>
     </section>
   );
@@ -1228,19 +1287,24 @@ function LandingGothamScrollBody() {
           className="mt-4 max-w-5xl text-[clamp(2.6rem,5.5vw,5.25rem)] font-medium leading-[0.92] tracking-[-0.03em]"
         />
         {/* Cap the width so the 16:9 film's height fits below the sticky header; the phone stays fully visible. */}
-        <div className="relative mx-auto mt-8 aspect-video w-full max-w-[calc((100svh-8rem)*16/9)] overflow-hidden rounded-[10px] bg-[#0b0b0b] shadow-[0_0_28px_rgba(61,184,207,0.45),0_12px_40px_rgba(0,0,0,0.6)] md:mt-10">
+        <MediaDetailsTabs
+          details={FILM_DETAILS.patrol}
+          className="mx-auto mt-8 w-full max-w-[calc((100svh-11rem)*16/9)] md:mt-10"
+          frameClassName="aspect-video w-full overflow-hidden rounded-[10px] bg-[#0b0b0b] shadow-[0_0_28px_rgba(61,184,207,0.45),0_12px_40px_rgba(0,0,0,0.6)]"
+        >
           <Frame
             src={MEDIA.patrol}
             video
             poster={MEDIA.patrolPoster}
           />
-        </div>
+        </MediaDetailsTabs>
       </section>
       <SectionGap />
       <SosStory
         id="scroll-use-cases"
         src={MEDIA.sos}
         poster={MEDIA.sosPoster}
+        details={FILM_DETAILS.sos}
         heading={
           <Headline
             unstyled
@@ -1249,13 +1313,18 @@ function LandingGothamScrollBody() {
           />
         }
       />
-      <OpsSplit title={"Perimeter\nintrusion"} flip>
+      <OpsSplit
+        title={"Perimeter\nintrusion"}
+        flip
+        details={FILM_DETAILS.perimeter}
+      >
         <PerimeterLiveAlert />
       </OpsSplit>
       <OpsSplit
         title={"Fire\non the site"}
         src={MEDIA.fire}
-        standIn
+        video
+        details={FILM_DETAILS.fire}
       />
 
       <SectionGap />
