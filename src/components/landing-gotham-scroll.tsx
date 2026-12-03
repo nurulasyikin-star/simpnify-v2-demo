@@ -18,7 +18,6 @@ import {
   MediaDetailsTabs,
   type MediaDetails,
 } from "@/components/media-details-tabs";
-import { PerimeterLiveAlert } from "@/components/perimeter-live-alert";
 import { PlatformImage } from "@/components/platform-image";
 import { SosStory } from "@/components/sos-story";
 import {
@@ -43,7 +42,8 @@ const MEDIA = {
   patrolPoster: publicAsset("/platform/patrol/one-patrol-three-checkpoints-v4-poster.jpg"),
   sos: publicAsset("/platform/scenarios/SOS-response-demo-refined.mp4"),
   sosPoster: publicAsset("/platform/scenarios/SOS-response-demo-refined-poster.jpg"),
-  perimeter: publicAsset("/platform/scenarios/scenario-01-perimeter.webp"),
+  perimeter: publicAsset("/platform/perimeter-intrusion/Perimeter Intrusion Response - Story.mp4"),
+  perimeterPoster: publicAsset("/platform/perimeter-intrusion/Perimeter Intrusion Response - Story-poster.jpg"),
   fire: publicAsset("/platform/our-platform-site/FIRE_AI_edited_v3.mp4"),
   aura: publicAsset("/platform/aura/AURA.mp4"),
   auraPoster: publicAsset("/platform/aura/AURA-poster.jpg"),
@@ -66,6 +66,7 @@ const MEDIA_WIDTH: Record<string, number> = {
   [MEDIA.floor]: 1280,
   [MEDIA.patrol]: 1920,
   [MEDIA.sos]: 1920,
+  [MEDIA.perimeter]: 1920,
   [MEDIA.fire]: 1920,
   [MEDIA.aura]: 1920,
   [MEDIA_HD.cameras!]: 1530,
@@ -95,14 +96,13 @@ const FILM_DETAILS = {
       { label: "Close", text: "Evidence-backed report and timeline, ready to print." },
     ],
   },
-  // TODO: placeholder copy until the perimeter intrusion film is captured.
   perimeter: {
-    title: "Perimeter intrusion, verified before anyone moves",
-    body: "A fence sensor trips on the north perimeter and Simpnify raises a priority incident on the console. The nearest camera is pulled into view so the operator can confirm the intrusion, then the closest guard is dispatched with a live ETA. Every sensor event, camera clip and response step is linked to the incident for supervisor review.",
+    title: "Perimeter breach, verified, responded and closed in 3 minutes",
+    body: "A severe Perimeter Breached alarm lands in the command centre as a Priority 1 incident. The operator takes ownership, pinpoints the breach on the floor plan and 3D digital twin, and confirms the intrusion on the live camera before raising the threat level. The nearest field officer is dispatched and works through a guided SOP on mobile (safety check, scene photo, checklist, assessment, evidence), with every step syncing to the web console in real time. The SOP is handed off, the alarm resolved, and an audited incident report is filed with a timestamped action trail and a tamper-evident SHA-256 amendment ledger.",
     points: [
-      { label: "Detect", text: "Fence sensor alarm raised as a P1 incident in seconds." },
-      { label: "Verify", text: "Nearest camera pulled into view to confirm the threat." },
-      { label: "Respond", text: "Closest guard dispatched, evidence linked for review." },
+      { label: "Verify", text: "Breach located on the digital twin and confirmed on live camera." },
+      { label: "Respond", text: "Nearest officer dispatched with guided, gated SOP steps synced live." },
+      { label: "Record", text: "Audited report with a hash-chained, role-controlled amendment ledger." },
     ],
   },
   fire: {
@@ -837,9 +837,9 @@ function AuraReveal({
     return (
       <section id={id} ref={sectionRef} className="relative bg-black">
         <Headline
-          unstyled
+          bounce
           text={title}
-          className="px-6 pb-6 pt-20 text-[clamp(2.4rem,5.5vw,5.25rem)] font-medium leading-[0.92] tracking-[-0.03em] md:px-16 md:pb-8 md:pt-24"
+          className="px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24"
         />
         {/* 16:9 frame capped to the viewport (minus the fixed header) so the
             whole capture is visible on any monitor, never cropped. */}
@@ -860,9 +860,9 @@ function AuraReveal({
     <section id={id} ref={sectionRef} className="relative h-[280vh] bg-black">
       <div className="sticky top-0 flex h-screen flex-col overflow-hidden">
         <Headline
-          unstyled
+          bounce
           text={title}
-          className="shrink-0 px-6 pb-6 pt-20 text-[clamp(2.4rem,5.5vw,5.25rem)] font-medium leading-[0.92] tracking-[-0.03em] md:px-16 md:pb-8 md:pt-24"
+          className="shrink-0 px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24"
         />
         <div className="relative min-h-0 flex-1">
           <div
@@ -923,9 +923,11 @@ function HexReveal({
   if (smooth) {
     return (
       <section id={id} ref={sectionRef} className="relative bg-black">
-        <h2 className="whitespace-pre-line px-6 pb-6 pt-20 text-[clamp(2.4rem,5.5vw,5.25rem)] font-medium leading-[0.92] tracking-[-0.03em] text-white md:px-16 md:pb-8 md:pt-24">
-          {title}
-        </h2>
+        <Headline
+          bounce
+          text={title}
+          className="px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24"
+        />
         <div ref={frameRef} className="relative w-full">
           <div
             ref={innerRef}
@@ -959,9 +961,11 @@ function HexReveal({
   return (
     <section id={id} ref={sectionRef} className="relative h-[280vh] bg-black">
       <div className="sticky top-0 flex h-screen flex-col overflow-hidden">
-        <h2 className="shrink-0 whitespace-pre-line px-6 pb-6 pt-20 text-[clamp(2.4rem,5.5vw,5.25rem)] font-medium leading-[0.92] tracking-[-0.03em] text-white md:px-16 md:pb-8 md:pt-24">
-          {title}
-        </h2>
+        <Headline
+          bounce
+          text={title}
+          className="shrink-0 px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24"
+        />
         <div ref={frameRef} className="relative min-h-0 flex-1">
         <div
           className="absolute inset-0 bg-[#071014] will-change-[clip-path]"
@@ -1085,9 +1089,8 @@ function CalmBeat({
     >
       {title ? (
         <Headline
-          unstyled
+          bounce
           text={title}
-          className="mx-auto max-w-[1280px] text-[clamp(2.4rem,5.5vw,5.25rem)] font-medium leading-[0.92] tracking-[-0.03em]"
         />
       ) : null}
       <div
@@ -1241,13 +1244,13 @@ function LandingGothamScrollBody() {
           <CalmBeat id="explorer" src={MEDIA.gis} poster={MEDIA.gisPoster} />
           <CalmBeat
             id="aura"
-            title={"AI-driven\nsite superiority"}
+            title={"AI-powered operations at\nevery site"}
             src={MEDIA.aura}
             poster={MEDIA.auraPoster}
           />
           <CalmBeat
             id="scroll-floor"
-            title={"The building\nis the picture"}
+            title={"The building is the\npicture"}
             src={MEDIA.floor}
             poster={MEDIA.floorPoster}
           />
@@ -1263,7 +1266,7 @@ function LandingGothamScrollBody() {
           <SectionGap />
           <AuraReveal
             id="aura"
-            title={"AI-driven\nsite superiority"}
+            title={"AI-powered operations at\nevery site"}
             src={MEDIA.aura}
             poster={MEDIA.auraPoster}
           />
@@ -1272,7 +1275,7 @@ function LandingGothamScrollBody() {
 
           <HexReveal
             id="scroll-floor"
-            title={"The building\nis the picture"}
+            title={"The building is the\npicture"}
             src={MEDIA.floor}
             poster={MEDIA.floorPoster}
           />
@@ -1304,7 +1307,7 @@ function LandingGothamScrollBody() {
         title={"Perimeter\nintrusion"}
         details={FILM_DETAILS.perimeter}
       >
-        <PerimeterLiveAlert />
+        <Frame src={MEDIA.perimeter} video poster={MEDIA.perimeterPoster} />
       </OpsSplit>
       <OpsSplit
         title={"Fire\non the site"}

@@ -11,7 +11,17 @@ type PlatformIntroAnimatedHeadlineProps = {
   unstyled?: boolean;
   /** Words trail the scroll; off keeps only the colour sweep. */
   drift?: boolean;
+  /** Springy float: words get pushed by scroll and bounce back with overshoot. */
+  bounce?: boolean;
 };
+
+// Spring tuning for `bounce`: underdamped so words overshoot and settle.
+const BOUNCE_IMPULSE = 0.0225;
+const BOUNCE_STIFFNESS = 0.07;
+const BOUNCE_DAMPING = 0.86;
+const BOUNCE_MAX_PX = 14;
+const BOUNCE_WORD_SPREAD = 0.18;
+const BOUNCE_REST = 0.02;
 
 const SCROLL_PULL = 0.07;
 const MAX_OFFSET_PX = 36;
@@ -26,6 +36,7 @@ export function PlatformIntroAnimatedHeadline({
   className,
   unstyled = false,
   drift = true,
+  bounce = false,
 }: PlatformIntroAnimatedHeadlineProps) {
   const lines = text
     .trim()
@@ -52,7 +63,77 @@ export function PlatformIntroAnimatedHeadline({
 
   useEffect(() => {
     const headline = headlineRef.current;
-    if (!headline || !drift) return;
+    if (!headline || !bounce) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const count = words.length;
+    const pos = new Array<number>(count).fill(0);
+    const vel = new Array<number>(count).fill(0);
+    let inView = false;
+    let running = false;
+    let raf = 0;
+    let lastY = window.scrollY;
+
+    const tick = () => {
+      let moving = false;
+      for (let i = 0; i < count; i += 1) {
+        // Later words are a touch softer, so the line ripples instead of moving as a block.
+        const k = BOUNCE_STIFFNESS / (1 + i * BOUNCE_WORD_SPREAD * 0.5);
+        vel[i] = (vel[i] - pos[i] * k) * BOUNCE_DAMPING;
+        pos[i] = Math.max(-BOUNCE_MAX_PX, Math.min(BOUNCE_MAX_PX, pos[i] + vel[i]));
+        if (Math.abs(pos[i]) > BOUNCE_REST || Math.abs(vel[i]) > BOUNCE_REST) {
+          moving = true;
+        }
+        const el = wordRefs.current[i];
+        if (el) el.style.transform = `translate3d(0, ${pos[i].toFixed(2)}px, 0)`;
+      }
+      if (moving) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        running = false;
+        wordRefs.current.forEach((el) => {
+          if (el) el.style.transform = "";
+        });
+      }
+    };
+
+    const kick = () => {
+      if (running) return;
+      running = true;
+      raf = requestAnimationFrame(tick);
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+      },
+      { threshold: 0 },
+    );
+    observer.observe(headline);
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      const delta = Math.max(-120, Math.min(120, y - lastY));
+      lastY = y;
+      if (!inView || delta === 0) return;
+      // Text lags the page: scrolling down pushes words down, then they spring back up.
+      for (let i = 0; i < count; i += 1) {
+        vel[i] += delta * BOUNCE_IMPULSE * (1 + i * BOUNCE_WORD_SPREAD);
+      }
+      kick();
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [bounce, words.length]);
+
+  useEffect(() => {
+    const headline = headlineRef.current;
+    if (!headline || !drift || bounce) return;
 
     reducedMotionRef.current = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -146,7 +227,7 @@ export function PlatformIntroAnimatedHeadline({
       }
       cancelAnimationFrame(rafRef.current);
     };
-  }, [words.length, drift]);
+  }, [words.length, drift, bounce]);
 
   return (
     <h2
