@@ -18,7 +18,7 @@ export function ResponderSosCard({
           <h3 className="mt-1 text-2xl font-semibold text-white">{title}</h3>
         </div>
         <video
-          src={publicAsset("/platform/scenarios/final-SOS.mp4")}
+          src={publicAsset("/platform/scenarios/SOS_response_story_v5.mp4")}
           className="relative z-10 mx-auto block h-auto max-h-[calc(100svh-18rem)] w-auto max-w-[88%] object-contain shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
           autoPlay
           muted
@@ -26,7 +26,7 @@ export function ResponderSosCard({
           playsInline
           controls
           preload="auto"
-          aria-label="Responder SOS. A field officer is hurt. Help starts with SOS."
+          aria-label="Responder SOS. A worker spots a fire and raises SOS. Help starts with SOS."
         />
       </div>
     </article>

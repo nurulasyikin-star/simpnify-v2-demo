@@ -9,7 +9,7 @@ import { publicAsset } from "@/lib/site-path";
 
 export type { SosBgVariantId } from "@/components/sos-bg-variant-meta";
 
-const SOS_VIDEO = publicAsset("/platform/scenarios/final-SOS.mp4");
+const SOS_VIDEO = publicAsset("/platform/scenarios/SOS_response_story_v5.mp4");
 const GLOBE_GIF = publicAsset("/platform/network-globe.gif");
 
 function SosStage({

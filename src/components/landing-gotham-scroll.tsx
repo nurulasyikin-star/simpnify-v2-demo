@@ -16,6 +16,7 @@ import { Menu, X } from "lucide-react";
 import { EMAIL, OFFICES, toTelHref } from "@/components/contact-offices";
 import { PerimeterLiveAlert } from "@/components/perimeter-live-alert";
 import { PlatformImage } from "@/components/platform-image";
+import { SosStory } from "@/components/sos-story";
 import {
   COMPANY_STATS_BAND_SURFACE_CLASS,
   PlatformStatBar,
@@ -28,41 +29,42 @@ import { publicAsset } from "@/lib/site-path";
 import { cn } from "@/lib/utils";
 
 const MEDIA = {
-  cameras: publicAsset("/platform/landing-story/cameras-to-console-zoomed.mp4"),
-  camerasPoster: publicAsset("/platform/landing-story/cameras-poster.jpg"),
-  gis: publicAsset("/platform/landing-story/system-explorer-271026.mp4"),
-  gisPoster: publicAsset("/platform/landing-story/system-explorer-271026-poster.jpg"),
-  floor: publicAsset("/platform/floor-plan/operator-floor-plan.webm"),
-  floorPoster: publicAsset("/platform/floor-plan/operator-floor-plan-poster.jpg"),
-  patrol: publicAsset("/platform/patrol/patrol-combined-v2.mp4"),
-  patrolPoster: publicAsset("/platform/patrol/patrol-combined-v2-poster.jpg"),
-  sos: publicAsset("/platform/scenarios/final-SOS.mp4"),
+  cameras: publicAsset("/platform/landing-story/operator-map-radar-loop-3-drones.mp4"),
+  camerasPoster: publicAsset("/platform/landing-story/operator-map-radar-loop-3-drones-poster.jpg"),
+  gis: publicAsset("/platform/landing-story/DT.mp4"),
+  gisPoster: publicAsset("/platform/landing-story/DT-poster.jpg"),
+  floor: publicAsset("/platform/floor-plan/FLOOR_PLAN.mp4"),
+  floorPoster: publicAsset("/platform/floor-plan/FLOOR_PLAN-poster.jpg"),
+  patrol: publicAsset("/platform/patrol/one-patrol-three-checkpoints-v4.mp4"),
+  patrolPoster: publicAsset("/platform/patrol/one-patrol-three-checkpoints-v4-poster.jpg"),
+  sos: publicAsset("/platform/scenarios/SOS-response-demo-refined.mp4"),
+  sosPoster: publicAsset("/platform/scenarios/SOS-response-demo-refined-poster.jpg"),
   perimeter: publicAsset("/platform/scenarios/scenario-01-perimeter.webp"),
   fire: publicAsset("/platform/our-platform-site/digital-twin.png"),
-  aura: publicAsset("/platform/aura/ai-aura.mp4"),
-  auraPoster: publicAsset("/platform/aura/ai-aura-poster.jpg"),
+  aura: publicAsset("/platform/aura/AURA.mp4"),
+  auraPoster: publicAsset("/platform/aura/AURA-poster.jpg"),
 };
 
 /** De-dithered, 30fps, 1920px remasters of the soft films (tmp/hd-films). */
 const MEDIA_HD: Partial<typeof MEDIA> = {
-  cameras: publicAsset("/platform/landing-story/cameras-to-console-hd.mp4"),
-  camerasPoster: publicAsset("/platform/landing-story/cameras-poster-hd.jpg"),
-  gis: publicAsset("/platform/landing-story/system-explorer-271026.mp4"),
-  gisPoster: publicAsset("/platform/landing-story/system-explorer-271026-poster.jpg"),
-  floor: publicAsset("/platform/floor-plan/operator-floor-plan.webm"),
-  floorPoster: publicAsset("/platform/floor-plan/operator-floor-plan-poster.jpg"),
+  cameras: publicAsset("/platform/landing-story/operator-map-radar-loop-3-drones.mp4"),
+  camerasPoster: publicAsset("/platform/landing-story/operator-map-radar-loop-3-drones-poster.jpg"),
+  gis: publicAsset("/platform/landing-story/DT.mp4"),
+  gisPoster: publicAsset("/platform/landing-story/DT-poster.jpg"),
+  floor: publicAsset("/platform/floor-plan/FLOOR_PLAN.mp4"),
+  floorPoster: publicAsset("/platform/floor-plan/FLOOR_PLAN-poster.jpg"),
 };
 
 /** Encoded width of each clip/still; sized mode never draws past this by much. */
 const MEDIA_WIDTH: Record<string, number> = {
-  [MEDIA.cameras]: 1024,
+  [MEDIA.cameras]: 1530,
   [MEDIA.gis]: 1920,
   [MEDIA.floor]: 1280,
   [MEDIA.patrol]: 1920,
   [MEDIA.sos]: 1920,
   [MEDIA.fire]: 1920,
   [MEDIA.aura]: 1920,
-  [MEDIA_HD.cameras!]: 1920,
+  [MEDIA_HD.cameras!]: 1530,
   [MEDIA_HD.gis!]: 1920,
   [MEDIA_HD.floor!]: 1920,
 };
@@ -235,8 +237,9 @@ function Headline(
 }
 
 /** In-page scroll order → header pill to highlight (matches primaryNav hrefs). */
-const SCROLL_NAV_SEGMENTS: { id: string; href: string }[] = [
-  { id: "gate", href: "/demos" },
+const SCROLL_NAV_SEGMENTS: { id: string; href: string | null }[] = [
+  // Hero: no pill is active; the Simpnify logo carries the highlight instead.
+  { id: "gate", href: null },
   { id: "scroll-about", href: "/about" },
   { id: "explorer", href: "/demos" },
   { id: "aura", href: "/demos" },
@@ -275,10 +278,11 @@ function SectionGap() {
 }
 
 function LandingPillHeader({
-  visible,
+  solid,
   activeHref,
 }: {
-  visible: boolean;
+  /** Over the hero the bar is see-through; once past it, it gets its surface. */
+  solid: boolean;
   activeHref: string | null;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -298,20 +302,25 @@ function LandingPillHeader({
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-[var(--platform-surface)]/90 font-sans text-white backdrop-blur-md transition duration-500",
-        visible
-          ? "pointer-events-auto translate-y-0 opacity-100"
-          : "pointer-events-none -translate-y-full opacity-0",
+        "fixed inset-x-0 top-0 z-50 border-b font-sans text-white transition-colors duration-500",
+        solid || mobileOpen
+          ? "border-white/5 bg-[var(--platform-surface)]/90 backdrop-blur-md"
+          : "border-transparent bg-gradient-to-b from-black/60 to-transparent",
       )}
-      aria-hidden={!visible}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <button
             type="button"
             onClick={scrollToTop}
-            className="flex items-center gap-2 transition hover:opacity-80"
+            className={cn(
+              "-ml-2 flex items-center gap-2 rounded-2xl px-2 transition duration-500 hover:opacity-80",
+              activeHref === null
+                ? "bg-white/[0.06] shadow-[0_0_22px_rgba(61,184,207,0.45)]"
+                : "shadow-none",
+            )}
             aria-label="Simpnify homepage"
+            aria-current={activeHref === null ? "true" : undefined}
           >
             <PlatformImage
               src="/simpnify-mark.png"
@@ -787,10 +796,12 @@ function AuraReveal({
           text={title}
           className="px-6 pb-6 pt-20 text-[clamp(2.4rem,5.5vw,5.25rem)] font-medium leading-[0.92] tracking-[-0.03em] md:px-16 md:pb-8 md:pt-24"
         />
-        <div className="relative h-screen w-full overflow-hidden">
+        {/* 16:9 frame capped to the viewport (minus the fixed header) so the
+            whole capture is visible on any monitor, never cropped. */}
+        <div className="relative w-full">
           <div
             ref={innerRef}
-            className="absolute inset-0 origin-center overflow-hidden bg-[#071014] will-change-transform"
+            className="relative mx-auto aspect-video w-full max-w-[calc((100svh-5rem)*16/9)] origin-center overflow-hidden bg-[#071014] will-change-transform"
           >
             <Frame src={src} video poster={poster} fill />
           </div>
@@ -1028,7 +1039,6 @@ function CalmBeat({
 }
 
 function GateHero({ children }: { children?: ReactNode }) {
-  const { sized } = useContext(GothamModeContext);
   const media = useMedia();
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -1058,24 +1068,11 @@ function GateHero({ children }: { children?: ReactNode }) {
             src={media.cameras}
             poster={media.camerasPoster}
             autoPlay
+            loop
             muted
             playsInline
             preload="auto"
-            className={
-              sized
-                ? "absolute left-1/2 top-[40%] h-auto w-[min(100%,1180px)] -translate-x-1/2 -translate-y-1/2"
-                : "absolute inset-0 h-full w-full object-cover"
-            }
-            style={
-              sized
-                ? {
-                    maskImage:
-                      "radial-gradient(ellipse 70% 70% at center, black 55%, transparent 100%)",
-                    WebkitMaskImage:
-                      "radial-gradient(ellipse 70% 70% at center, black 55%, transparent 100%)",
-                  }
-                : undefined
-            }
+            className="absolute inset-0 h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 to-black/25" />
         </div>
@@ -1083,22 +1080,7 @@ function GateHero({ children }: { children?: ReactNode }) {
 
       <section id="gate" className="relative z-10 min-h-screen">
         <div className="flex min-h-screen flex-col justify-end px-6 pb-8 pt-24 md:px-12 md:pb-10">
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              "You are\nnow\nentering",
-              "Scroll\nto explore",
-              "The operating\nlayer for site\ndecisions",
-              "© 2026\nSimpnify\nSdn Bhd",
-            ].map((line) => (
-              <p
-                key={line}
-                className="whitespace-pre-line border-l border-white/45 pl-4 text-[11px] font-medium uppercase leading-5 tracking-[0.16em] text-white/85"
-              >
-                {line}
-              </p>
-            ))}
-          </div>
-          <div className="ml-auto mt-8 flex w-fit flex-col items-start">
+          <div className="mr-auto flex w-fit flex-col items-start">
             <h2 className="text-[clamp(4.5rem,16vw,11rem)] font-medium leading-none tracking-[-0.045em] text-white">
               Simpnify
             </h2>
@@ -1169,7 +1151,7 @@ function LandingGothamScrollBody() {
 
   return (
     <div className="relative bg-black text-white">
-      <LandingPillHeader visible={showSiteNav} activeHref={activeNavHref} />
+      <LandingPillHeader solid={showSiteNav}activeHref={activeNavHref} />
 
       <GateHero>
         <section
@@ -1245,7 +1227,8 @@ function LandingGothamScrollBody() {
           text={"The patrol\nanswers in hand"}
           className="mt-4 max-w-5xl text-[clamp(2.6rem,5.5vw,5.25rem)] font-medium leading-[0.92] tracking-[-0.03em]"
         />
-        <div className="relative mt-8 aspect-video overflow-hidden rounded-[10px] bg-[#0b0b0b] shadow-[0_0_28px_rgba(61,184,207,0.45),0_12px_40px_rgba(0,0,0,0.6)] md:mt-10">
+        {/* Cap the width so the 16:9 film's height fits below the sticky header; the phone stays fully visible. */}
+        <div className="relative mx-auto mt-8 aspect-video w-full max-w-[calc((100svh-8rem)*16/9)] overflow-hidden rounded-[10px] bg-[#0b0b0b] shadow-[0_0_28px_rgba(61,184,207,0.45),0_12px_40px_rgba(0,0,0,0.6)] md:mt-10">
           <Frame
             src={MEDIA.patrol}
             video
@@ -1254,11 +1237,17 @@ function LandingGothamScrollBody() {
         </div>
       </section>
       <SectionGap />
-      <OpsSplit
+      <SosStory
         id="scroll-use-cases"
-        title={"SOS\nin the field"}
         src={MEDIA.sos}
-        video
+        poster={MEDIA.sosPoster}
+        heading={
+          <Headline
+            unstyled
+            text={"SOS\nin the field"}
+            className="text-[clamp(3.25rem,6.5vw,5.75rem)] font-semibold leading-[0.9] tracking-[-0.04em]"
+          />
+        }
       />
       <OpsSplit title={"Perimeter\nintrusion"} flip>
         <PerimeterLiveAlert />

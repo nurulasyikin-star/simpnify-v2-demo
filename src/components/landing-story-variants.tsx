@@ -154,7 +154,7 @@ const MEDIA = {
   floor: publicAsset("/platform/floor-plan/final-floor-plan.gif"),
   mobile: publicAsset("/platform/our-platform-site/solution-mobile.png"),
   aura: publicAsset("/platform/aura/aura-01-ask.webp"),
-  sos: publicAsset("/platform/scenarios/final-SOS.mp4"),
+  sos: publicAsset("/platform/scenarios/SOS_response_story_v5.mp4"),
   perimeter: publicAsset("/platform/scenarios/scenario-01-perimeter.webp"),
   fire: publicAsset("/platform/our-platform-site/digital-twin.png"),
   mark: publicAsset("/simpnify-mark.png"),
