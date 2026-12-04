@@ -1284,7 +1284,7 @@ function LandingGothamScrollBody() {
       <SectionGap />
       <OpsSplit
         id="scroll-mobile"
-        title={"The patrol\nanswers in hand"}
+        title={"Patrol checkpoints\nverified on mobile"}
         details={FILM_DETAILS.patrol}
       >
         <Frame src={MEDIA.patrol} video poster={MEDIA.patrolPoster} />
