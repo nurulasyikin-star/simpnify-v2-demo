@@ -67,7 +67,7 @@ export function SiteHeader() {
                 priority
               />
               <span className="-mt-1 flex items-center gap-1">
-                <span className="text-[12px] font-medium leading-none text-white/80">
+                <span className="text-[12px] font-normal leading-none text-white/80">
                   by
                 </span>
                 <PlatformImage
@@ -75,7 +75,7 @@ export function SiteHeader() {
                   alt=""
                   width={58}
                   height={14}
-                  className="h-3.5 w-auto mix-blend-screen"
+                  className="h-4 w-auto translate-y-[1.5px] mix-blend-screen"
                   priority
                 />
               </span>
