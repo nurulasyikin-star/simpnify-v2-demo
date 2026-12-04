@@ -1250,7 +1250,7 @@ function LandingGothamScrollBody() {
           />
           <CalmBeat
             id="scroll-floor"
-            title={"The building is the\npicture"}
+            title={"See every live\ncamera in 3D"}
             src={MEDIA.floor}
             poster={MEDIA.floorPoster}
           />
@@ -1275,7 +1275,7 @@ function LandingGothamScrollBody() {
 
           <HexReveal
             id="scroll-floor"
-            title={"The building is the\npicture"}
+            title={"See every live\ncamera in 3D"}
             src={MEDIA.floor}
             poster={MEDIA.floorPoster}
           />
