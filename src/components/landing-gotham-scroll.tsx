@@ -11,7 +11,7 @@ import {
   type RefObject,
 } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { Binoculars, Cpu, Layers, Menu, X, Zap } from "lucide-react";
 
 import { EMAIL, OFFICES, toTelHref } from "@/components/contact-offices";
 import {
@@ -43,9 +43,9 @@ const MEDIA = {
   patrolPoster: publicAsset("/platform/patrol/one-patrol-three-checkpoints-v4-poster.jpg"),
   sos: publicAsset("/platform/scenarios/SOS-response-demo-refined.mp4"),
   sosPoster: publicAsset("/platform/scenarios/SOS-response-demo-refined-poster.jpg"),
-  perimeter: publicAsset("/platform/perimeter-intrusion/Perimeter Intrusion Response - Story.mp4"),
+  perimeter: publicAsset("/platform/perimeter-intrusion/Perimeter Intrusion Response - Story (2).mp4"),
   perimeterPoster: publicAsset("/platform/perimeter-intrusion/Perimeter Intrusion Response - Story-poster.jpg"),
-  fire: publicAsset("/platform/our-platform-site/FIRE_AI_edited_v3.mp4"),
+  fire: publicAsset("/platform/fire/FIRE_AI_edited_v6.mp4"),
   aura: publicAsset("/platform/aura/AURA.mp4"),
   auraPoster: publicAsset("/platform/aura/AURA-poster.jpg"),
 };
@@ -354,7 +354,7 @@ function Subtitle({ text, className }: { text: string; className?: string }) {
       {text.split("\n").map((line, i) => (
         <span
           key={i}
-          className={cn("block", i === 0 ? "text-white/60" : "text-white/90")}
+          className="block text-white"
         >
           {line}
         </span>
@@ -365,6 +365,122 @@ function Subtitle({ text, className }: { text: string; className?: string }) {
 
 function SectionGap() {
   return <div aria-hidden className="h-[8vh] bg-black" />;
+}
+
+const ADVANTAGES = [
+  {
+    icon: Binoculars,
+    title: "Unified Visibility",
+    body: "A single view of all people, assets, sites and risks.",
+  },
+  {
+    icon: Cpu,
+    title: "Intelligent Monitoring",
+    body: "AI-driven detection and situational awareness.",
+  },
+  {
+    icon: Layers,
+    title: "Integrated Operations",
+    body: "Connects monitoring, patrol, emergency and incident management.",
+  },
+  {
+    icon: Zap,
+    title: "Faster Response",
+    body: "Turn insights into action with coordinated, real-time response.",
+  },
+] as const;
+
+function AdvantageSection() {
+  return (
+    <section id="scroll-advantage" className="relative bg-black">
+      <div className="mx-auto max-w-6xl px-6 pb-10 pt-6 md:px-10 md:pb-14">
+        <div className="text-center">
+          <p className="text-base font-semibold tracking-wide text-secondary md:text-lg">
+            Why Simpnify?
+          </p>
+          <h2 className="mt-2 text-3xl font-semibold tracking-[-0.02em] text-white md:text-[2.75rem] md:leading-tight">
+            The Advantage for Your Organisation
+          </h2>
+        </div>
+
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {ADVANTAGES.map(({ icon: Icon, title, body }) => (
+            <article
+              key={title}
+              className="relative overflow-hidden rounded-2xl border border-secondary/50 bg-gradient-to-br from-[#0c1a22] to-[#0a1520] shadow-[0_0_40px_-12px_rgba(93,212,232,0.45)]"
+            >
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-br from-secondary/10 via-transparent to-transparent"
+              />
+              <div className="relative flex h-full flex-col px-5 pb-4 pt-5 md:px-6 md:pb-5 md:pt-6">
+                <Icon
+                  aria-hidden
+                  className="size-5 shrink-0 text-secondary"
+                  strokeWidth={1.75}
+                />
+                <h3 className="mt-4 text-lg font-semibold leading-snug text-white md:text-xl">
+                  {title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-platform-muted">{body}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative overflow-hidden border-y border-white/10 bg-[linear-gradient(180deg,#03141a_0%,#062a33_100%)] px-6 py-10 md:py-12">
+        <svg
+          aria-hidden
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          viewBox="0 0 1440 240"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <linearGradient id="adv-wave-a" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#22d3ee" stopOpacity="0.45" />
+              <stop offset="0.5" stopColor="#22d3ee" stopOpacity="0.05" />
+              <stop offset="1" stopColor="#22d3ee" stopOpacity="0.4" />
+            </linearGradient>
+            <linearGradient id="adv-wave-b" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#0891b2" stopOpacity="0.35" />
+              <stop offset="0.5" stopColor="#0891b2" stopOpacity="0" />
+              <stop offset="1" stopColor="#0891b2" stopOpacity="0.35" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0 150 C 240 70, 420 90, 620 170 S 1020 260, 1440 120 L1440 240 L0 240 Z"
+            fill="url(#adv-wave-b)"
+          />
+          <path
+            d="M0 190 C 260 120, 470 150, 700 205 S 1120 230, 1440 160 L1440 240 L0 240 Z"
+            fill="url(#adv-wave-a)"
+          />
+          <path
+            d="M0 140 C 260 60, 460 90, 660 165 S 1060 250, 1440 110"
+            fill="none"
+            stroke="#67e8f9"
+            strokeOpacity="0.35"
+            strokeWidth="1.5"
+          />
+        </svg>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.55),transparent_65%)]"
+        />
+
+        <div className="relative mx-auto max-w-3xl text-center">
+          <h2 className="text-3xl font-semibold tracking-[-0.02em] text-white md:text-[2.25rem] md:leading-tight">
+            Take Control of Your Operational Risks
+          </h2>
+          <p className="mt-2 text-sm text-white/75">
+            Bring your security operations, site intelligence and emergency
+            response into one unified platform.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 function LandingPillHeader({
@@ -808,11 +924,13 @@ function auraWindow(eased: number) {
 function AuraReveal({
   id,
   title,
+  subtitle,
   src,
   poster,
 }: {
   id: string;
   title: string;
+  subtitle?: string;
   src: string;
   poster?: string;
 }) {
@@ -904,11 +1022,10 @@ function AuraReveal({
   if (smooth) {
     return (
       <section id={id} ref={sectionRef} className="relative bg-black">
-        <Headline
-          bounce
-          text={title}
-          className="px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24"
-        />
+        <div className="px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24">
+          <Headline bounce text={title} />
+          {subtitle ? <Subtitle text={subtitle} className="mb-6 md:mb-8" /> : null}
+        </div>
         {/* 16:9 frame capped to the viewport (minus the fixed header) so the
             whole capture is visible on any monitor, never cropped. */}
         <div className="relative w-full">
@@ -927,11 +1044,10 @@ function AuraReveal({
   return (
     <section id={id} ref={sectionRef} className="relative h-[280vh] bg-black">
       <div className="sticky top-0 flex h-screen flex-col overflow-hidden">
-        <Headline
-          bounce
-          text={title}
-          className="shrink-0 px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24"
-        />
+        <div className="shrink-0 px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24">
+          <Headline bounce text={title} />
+          {subtitle ? <Subtitle text={subtitle} className="mb-6 md:mb-8" /> : null}
+        </div>
         <div className="relative min-h-0 flex-1">
           <div
             className="absolute inset-0 overflow-hidden bg-[#071014] will-change-[clip-path]"
@@ -1321,7 +1437,8 @@ function LandingGothamScrollBody() {
           />
           <CalmBeat
             id="aura"
-            title={"AI-powered operations at\nevery site"}
+            title={"Meet AURA, your AI\noperations assistant"}
+            subtitle={"Get clear answers and practical guidance without leaving\nyour operational workspace."}
             src={MEDIA.aura}
             poster={MEDIA.auraPoster}
           />
@@ -1346,7 +1463,8 @@ function LandingGothamScrollBody() {
           <SectionGap />
           <AuraReveal
             id="aura"
-            title={"AI-powered operations at\nevery site"}
+            title={"Meet AURA, your AI\noperations assistant"}
+            subtitle={"Get clear answers and practical guidance without leaving\nyour operational workspace."}
             src={MEDIA.aura}
             poster={MEDIA.auraPoster}
           />
@@ -1397,11 +1515,11 @@ function LandingGothamScrollBody() {
         details={FILM_DETAILS.fire}
       />
 
-      <SectionGap />
+      <AdvantageSection />
 
       <section
         id="scroll-contact"
-        className="scroll-mt-20 border-t border-white/10 bg-black px-6 py-14 md:px-16 md:py-20"
+        className="scroll-mt-20 bg-black px-6 py-14 md:px-16 md:py-20"
       >
         <div className="grid sm:grid-cols-2 lg:grid-cols-4">
           {OFFICES.map((office, i) => (
