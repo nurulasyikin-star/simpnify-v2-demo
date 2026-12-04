@@ -398,7 +398,7 @@ const gisCopy = {
 
 const floorCopy = {
   eyebrow: "Floor plan",
-  title: "The building is the picture",
+  title: "See every live camera in 3D",
   body: "Rooms, stairs and devices in the same geometry the control room and the field are both looking at.",
 };
 
