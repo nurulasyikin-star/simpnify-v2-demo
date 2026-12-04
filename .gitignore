@@ -42,3 +42,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local scratch and script outputs (regenerate with scripts/)
+/tmp/
+/reports/
+/screenshots/
+/simpnify-pages.pptx
