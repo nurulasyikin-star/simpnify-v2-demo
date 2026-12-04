@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
 
 export type MediaDetails = {
   title: string;
-  body: string;
+  /** The film as a short flow of steps; `where` tags the screen it happens on. */
+  steps: readonly { where: string; text: string }[];
   points?: readonly { label: string; text: string }[];
 };
 
@@ -94,26 +95,48 @@ export function MediaDetailsTabs({
             tab === "details" ? "opacity-100" : "pointer-events-none opacity-0",
           )}
         >
-          <h3 className="text-xl font-medium leading-snug text-white md:text-2xl">
+          <h3 className="text-lg font-medium leading-snug text-white md:text-xl">
             {details.title}
           </h3>
-          <p className="mt-4 max-w-3xl text-sm leading-6 text-white/55 md:text-base md:leading-7">
-            {details.body}
-          </p>
-          {details.points?.length ? (
-            <dl className="mt-6 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-3">
-              {details.points.map((point) => (
-                <div key={point.label}>
-                  <dt className="text-[11px] font-medium uppercase tracking-[0.2em] text-secondary">
-                    {point.label}
-                  </dt>
-                  <dd className="mt-1.5 text-sm leading-6 text-white/70">
-                    {point.text}
-                  </dd>
-                </div>
+          <div className="mt-5 grid gap-6 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-8">
+            <ol className="relative space-y-3">
+              {/* Connector line running through the step numbers. */}
+              <span
+                aria-hidden
+                className="absolute bottom-3 left-[11px] top-3 w-px bg-gradient-to-b from-secondary/60 to-secondary/10"
+              />
+              {details.steps.map((step, i) => (
+                <li key={i} className="relative flex items-start gap-3">
+                  <span className="relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full bg-[#0e2a31] text-[11px] font-semibold text-secondary ring-1 ring-secondary/60">
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0 pt-0.5">
+                    <span className="mr-2 inline-block rounded bg-white/[0.07] px-1.5 py-0.5 align-middle text-[10px] font-medium uppercase tracking-[0.14em] text-white/55">
+                      {step.where}
+                    </span>
+                    <span className="align-middle text-sm leading-6 text-white/80">
+                      {step.text}
+                    </span>
+                  </div>
+                </li>
               ))}
-            </dl>
-          ) : null}
+            </ol>
+            {details.points?.length ? (
+              <dl className="grid content-start gap-3">
+                {details.points.map((point) => (
+                  <div
+                    key={point.label}
+                    className="rounded-lg border border-secondary/25 bg-secondary/[0.06] px-4 py-3"
+                  >
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
+                      {point.label}
+                    </dt>
+                    <dd className="mt-1 text-sm leading-5 text-white/75">{point.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+          </div>
         </div>
       </div>
 

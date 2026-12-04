@@ -20,7 +20,7 @@ export const COMPANY_STATS: CompanyStat[] = [
   {
     value: 10,
     suffix: "+",
-    label: "Years delivering unified security platforms",
+    label: "Years of team experience in the field",
     icon: "calendar",
   },
   {
@@ -29,8 +29,8 @@ export const COMPANY_STATS: CompanyStat[] = [
     icon: "building",
   },
   {
-    value: 2,
-    label: "Domains – physical security & cyber operations",
+    value: 4,
+    label: "Domains – automation, IoT, physical security & cyber security",
     icon: "layers",
   },
 ];

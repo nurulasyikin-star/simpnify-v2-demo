@@ -140,7 +140,12 @@ export function PlatformStatBar({ stats, className }: PlatformStatBarProps) {
       aria-label="Company highlights"
     >
       <div className="mx-auto max-w-7xl">
-        <ul className="grid gap-10 sm:grid-cols-3 sm:gap-0">
+        <ul
+          className={cn(
+            "grid gap-10 sm:gap-0",
+            stats.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3",
+          )}
+        >
           {stats.map((stat, index) => (
             <PlatformAnimatedStat
               key={stat.label}

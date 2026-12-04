@@ -80,7 +80,13 @@ const SIZED_MAX_UPSCALE = 1.15;
 const FILM_DETAILS = {
   patrol: {
     title: "One patrol, three checkpoints, every stop proven",
-    body: "The supervisor assigns a patrol route from the desk and it lands straight on the officer's phone. After a short safety brief the officer starts the patrol and, at each stop, scans the fixed QR label and records the visit while GPS confirms they are inside the checkpoint geofence. Back at the desk, the live dashboard ticks each checkpoint to verified as it happens, and the patrol is marked Completed with the exact time of every visit.",
+    steps: [
+      { where: "Desk", text: "Supervisor assigns route, officer and time window" },
+      { where: "Mobile", text: "Route lands on the officer's phone, short safety brief" },
+      { where: "Mobile", text: "Each stop: scan QR label + GPS geofence check" },
+      { where: "Desk", text: "Dashboard ticks each checkpoint verified, live" },
+      { where: "Desk", text: "Patrol marked Completed with every visit time" },
+    ],
     points: [
       { label: "Assign", text: "Route, officer and time window sent to mobile in one step." },
       { label: "Verify", text: "QR scan plus GPS geofence at every stop, in order, nothing skipped." },
@@ -89,7 +95,13 @@ const FILM_DETAILS = {
   },
   sos: {
     title: "From one SOS press to all clear",
-    body: "An officer in trouble presses SOS once. Their live location and message reach the control room instantly, where the supervisor reviews the scene and dispatches the nearest responder. Accepted, en route, arrived: every step syncs to the console as the responder moves. The responder's report comes back with GPS, photo, outcome and a full timeline, and closing the case clears the officer's SOS automatically.",
+    steps: [
+      { where: "Mobile", text: "Officer presses SOS once: live location + message sent" },
+      { where: "Console", text: "Supervisor reviews the scene, dispatches nearest responder" },
+      { where: "Mobile", text: "Responder accepts, en route, arrives, all synced live" },
+      { where: "Mobile", text: "Report filed with GPS, photo, outcome and timeline" },
+      { where: "Console", text: "Case closed, officer's SOS cleared automatically" },
+    ],
     points: [
       { label: "Alert", text: "One press shares live location and a message with the control room." },
       { label: "Respond", text: "Nearest responder dispatched and tracked step by step, live." },
@@ -98,7 +110,13 @@ const FILM_DETAILS = {
   },
   perimeter: {
     title: "Perimeter breach, verified, responded and closed in 3 minutes",
-    body: "A severe Perimeter Breached alarm lands in the command centre as a Priority 1 incident. The operator takes ownership, pinpoints the breach on the floor plan and 3D digital twin, and confirms the intrusion on the live camera before raising the threat level. The nearest field officer is dispatched and works through a guided SOP on mobile (safety check, scene photo, checklist, assessment, evidence), with every step syncing to the web console in real time. The SOP is handed off, the alarm resolved, and an audited incident report is filed with a timestamped action trail and a tamper-evident SHA-256 amendment ledger.",
+    steps: [
+      { where: "Console", text: "Priority 1 Perimeter Breached alarm arrives" },
+      { where: "Console", text: "Breach located on floor plan + 3D digital twin" },
+      { where: "Console", text: "Intrusion confirmed on live camera, threat level raised" },
+      { where: "Mobile", text: "Nearest officer runs guided SOP: safety, photo, checklist, evidence" },
+      { where: "Console", text: "Alarm resolved, audited report + SHA-256 ledger filed" },
+    ],
     points: [
       { label: "Verify", text: "Breach located on the digital twin and confirmed on live camera." },
       { label: "Respond", text: "Nearest officer dispatched with guided, gated SOP steps synced live." },
@@ -107,7 +125,13 @@ const FILM_DETAILS = {
   },
   fire: {
     title: "AI fire detection, from alarm to incident report",
-    body: "A fire alarm from a site camera opens a severe incident on the console. The operator accepts it, opens the live stream, and AI flags the fire on the feed so it can be confirmed in seconds. From the same screen the operator activates the remote extinguisher, monitors the fire until it is under control, and resolves the alarm. The incident report is created automatically, with a timestamped SOP action trail and the recorded outcome: fire extinguished.",
+    steps: [
+      { where: "Console", text: "Fire detected by AI server analytics, severe incident opened" },
+      { where: "Console", text: "Operator opens the live stream, AI flags the fire" },
+      { where: "Console", text: "Remote extinguisher activated, fire monitored to control" },
+      { where: "Console", text: "Alarm resolved" },
+      { where: "Auto", text: "Incident report with SOP trail filed: fire extinguished" },
+    ],
     points: [
       { label: "Detect", text: "AI confirms fire on the live camera feed at the reported location." },
       { label: "Act", text: "Remote extinguisher triggered and the fire monitored to control." },
@@ -358,14 +382,18 @@ function LandingPillHeader({
           <button
             type="button"
             onClick={scrollToTop}
+            // Hidden over the hero (the big wordmark is already there); fades in
+            // once About is reached so it can take the reader back to the top.
+            // It keeps its space, so the nav stays on the right.
             className={cn(
               "-ml-2 flex items-center gap-2 rounded-2xl px-2 transition duration-500 hover:opacity-80",
               activeHref === null
-                ? "bg-white/[0.06] shadow-[0_0_22px_rgba(61,184,207,0.45)]"
-                : "shadow-none",
+                ? "pointer-events-none invisible -translate-y-2 opacity-0"
+                : "visible translate-y-0 opacity-100",
             )}
-            aria-label="Simpnify homepage"
-            aria-current={activeHref === null ? "true" : undefined}
+            aria-label="Back to top"
+            aria-hidden={activeHref === null ? true : undefined}
+            tabIndex={activeHref === null ? -1 : undefined}
           >
             <PlatformImage
               src="/simpnify-mark.png"
@@ -606,11 +634,13 @@ function Frame({
 
 function ScrollReveal({
   id,
+  title,
   src,
   video,
   poster,
 }: {
   id: string;
+  title?: string;
   src: string;
   video?: boolean;
   poster?: string;
@@ -694,7 +724,14 @@ function ScrollReveal({
 
   if (smooth) {
     return (
-      <section id={id} ref={sectionRef} className="relative h-screen bg-black">
+      <section id={id} ref={sectionRef} className="relative bg-black">
+        {title ? (
+          <Headline
+            bounce
+            text={title}
+            className="px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24"
+          />
+        ) : null}
         <div className="sticky top-0 h-screen overflow-hidden">
           <div
             ref={innerRef}
@@ -716,14 +753,23 @@ function ScrollReveal({
 
   return (
     <section id={id} ref={sectionRef} className="relative h-[240vh] bg-black">
-      <div className="sticky top-0 h-screen overflow-hidden">
-        <div
-          className="absolute inset-0 will-change-[clip-path]"
-          style={{
-            clipPath: `inset(${insetY}% ${insetX}% round ${radius}px)`,
-          }}
-        >
-          <Frame src={src} video={video} poster={poster} />
+      <div className="sticky top-0 flex h-screen flex-col overflow-hidden">
+        {title ? (
+          <Headline
+            bounce
+            text={title}
+            className="shrink-0 px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24"
+          />
+        ) : null}
+        <div className="relative min-h-0 flex-1">
+          <div
+            className="absolute inset-0 will-change-[clip-path]"
+            style={{
+              clipPath: `inset(${insetY}% ${insetX}% round ${radius}px)`,
+            }}
+          >
+            <Frame src={src} video={video} poster={poster} />
+          </div>
         </div>
       </div>
     </section>
@@ -1022,8 +1068,8 @@ function OpsSplit({
         className={cn(
           "mx-auto grid max-w-[1440px] gap-10 lg:gap-16",
           flip
-            ? "lg:grid-cols-[minmax(0,1.3fr)_minmax(260px,0.7fr)]"
-            : "lg:grid-cols-[minmax(260px,0.7fr)_minmax(0,1.3fr)]",
+            ? "lg:grid-cols-[minmax(0,1.45fr)_minmax(260px,0.55fr)]"
+            : "lg:grid-cols-[minmax(260px,0.55fr)_minmax(0,1.45fr)]",
         )}
       >
         {/* Title top-aligns with the Video/Details tabs; on mobile it always comes first. */}
@@ -1241,7 +1287,12 @@ function LandingGothamScrollBody() {
 
       {mode.calm ? (
         <>
-          <CalmBeat id="explorer" src={MEDIA.gis} poster={MEDIA.gisPoster} />
+          <CalmBeat
+            id="explorer"
+            title={"See every device\nmapped in 3D"}
+            src={MEDIA.gis}
+            poster={MEDIA.gisPoster}
+          />
           <CalmBeat
             id="aura"
             title={"AI-powered operations at\nevery site"}
@@ -1259,6 +1310,7 @@ function LandingGothamScrollBody() {
         <>
           <ScrollReveal
             id="explorer"
+            title={"See every device\nmapped in 3D"}
             src={MEDIA.gis}
             video
             poster={MEDIA.gisPoster}

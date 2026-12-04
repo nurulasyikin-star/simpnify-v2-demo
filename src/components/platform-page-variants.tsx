@@ -153,7 +153,7 @@ export const redundancyDecisions: RedundancyDecision[] = [
     id: "company-stats",
     label: "Company stat bar on platform + About",
     overlap:
-      "Same COMPANY_STATS (10+ years, 4 offices, 2 domains) on /our-platform and /about.",
+      "Same COMPANY_STATS (10+ years, 4 offices, 4 domains) on /our-platform and /about.",
     locations: ["PlatformStatBar on /our-platform", "AboutUsContent"],
     options: [
       "Keep both",
