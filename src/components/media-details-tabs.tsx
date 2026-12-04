@@ -1,8 +1,139 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { Pause, Play } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+
+/**
+ * Set on a film's <video> when the visitor pauses it by hand, so scroll-driven
+ * autoplay leaves it paused when it comes back on screen.
+ */
+export const USER_PAUSED_ATTR = "data-user-paused";
+
+function formatTime(seconds: number) {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}
+
+/**
+ * Play/pause and a scrub bar for the first <video> inside `panelRef`. The video
+ * may mount late (lazy loaded), so it is picked up whenever the panel changes.
+ */
+function FilmControls({
+  panelRef,
+  disabled,
+}: {
+  panelRef: React.RefObject<HTMLDivElement | null>;
+  disabled?: boolean;
+}) {
+  const [video, setVideo] = useState<HTMLVideoElement | null>(null);
+  const [paused, setPaused] = useState(true);
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const find = () => setVideo(panel.querySelector("video"));
+    find();
+    const observer = new MutationObserver(find);
+    observer.observe(panel, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [panelRef]);
+
+  useEffect(() => {
+    if (!video) return;
+    const sync = () => {
+      setPaused(video.paused);
+      setTime(video.currentTime);
+      setDuration(Number.isFinite(video.duration) ? video.duration : 0);
+    };
+    sync();
+    const events = ["play", "pause", "timeupdate", "loadedmetadata", "durationchange", "seeked"];
+    events.forEach((e) => video.addEventListener(e, sync));
+    return () => events.forEach((e) => video.removeEventListener(e, sync));
+  }, [video]);
+
+  const toggle = useCallback(() => {
+    if (!video) return;
+    if (video.paused) {
+      video.removeAttribute(USER_PAUSED_ATTR);
+      video.play()?.catch(() => {});
+    } else {
+      video.setAttribute(USER_PAUSED_ATTR, "true");
+      video.pause();
+    }
+  }, [video]);
+
+  const seek = useCallback(
+    (value: number) => {
+      const node = panelRef.current?.querySelector("video");
+      if (!node) return;
+      node.currentTime = value;
+      setTime(value);
+    },
+    [panelRef],
+  );
+
+  const inactive = disabled || !video;
+  const progress = duration ? (time / duration) * 100 : 0;
+
+  if (!video) return null;
+
+  return (
+    <div
+      className={cn(
+        // Overlaid on the film's bottom edge: shown while paused, on hover or
+        // keyboard focus, and always on touch screens (no hover there).
+        "absolute inset-x-0 bottom-0 z-10 flex items-center gap-2.5 bg-gradient-to-t from-black/80 via-black/50 to-transparent px-3 pb-3 pt-8 transition-opacity duration-200 group-hover/film:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100",
+        paused ? "opacity-100" : "opacity-0",
+        inactive && "pointer-events-none",
+      )}
+    >
+      <button
+        type="button"
+        onClick={toggle}
+        disabled={inactive}
+        aria-label={paused ? "Play film" : "Pause film"}
+        className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#5ed4e8] to-[#1f7f93] text-[#041014] shadow-[0_0_14px_rgba(61,184,207,0.45),inset_0_1px_0_rgba(255,255,255,0.55)] transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+      >
+        {paused ? (
+          <Play className="size-3.5 translate-x-px fill-current" />
+        ) : (
+          <Pause className="size-3.5 fill-current" />
+        )}
+      </button>
+      <input
+        type="range"
+        min={0}
+        max={duration || 0}
+        step={0.1}
+        value={Math.min(time, duration || 0)}
+        disabled={inactive || !duration}
+        onChange={(e) => seek(Number(e.currentTarget.value))}
+        aria-label="Seek film"
+        aria-valuetext={`${formatTime(time)} of ${formatTime(duration)}`}
+        className="h-1 min-w-0 flex-1 cursor-pointer appearance-none rounded-full accent-[#5ed4e8] [&::-moz-range-thumb]:size-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#5ed4e8] [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#5ed4e8] [&::-webkit-slider-thumb]:shadow-[0_0_8px_rgba(94,212,232,0.8)]"
+        style={{
+          background: `linear-gradient(to right, #5ed4e8 ${progress}%, rgba(255,255,255,0.18) ${progress}%)`,
+        }}
+      />
+      <span className="shrink-0 font-mono text-[11px] tabular-nums text-white/80">
+        {formatTime(time)} / {formatTime(duration)}
+      </span>
+    </div>
+  );
+}
 
 export type MediaDetails = {
   title: string;
@@ -35,6 +166,7 @@ export function MediaDetailsTabs({
 }) {
   const [tab, setTab] = useState<Tab>("video");
   const baseId = useId();
+  const videoPanelRef = useRef<HTMLDivElement>(null);
   const tabs: { key: Tab; label: string }[] = [
     { key: "video", label: "Video" },
     { key: "details", label: "Details" },
@@ -73,16 +205,18 @@ export function MediaDetailsTabs({
 
       <div className={cn("relative", frameClassName)}>
         <div
+          ref={videoPanelRef}
           id={`${baseId}-video`}
           role="tabpanel"
           aria-labelledby={`${baseId}-video-tab`}
           aria-hidden={tab !== "video"}
           className={cn(
-            "absolute inset-0 transition-opacity duration-300",
+            "group/film absolute inset-0 transition-opacity duration-300",
             tab === "video" ? "opacity-100" : "pointer-events-none opacity-0",
           )}
         >
           {children}
+          <FilmControls panelRef={videoPanelRef} disabled={tab !== "video"} />
         </div>
 
         <div

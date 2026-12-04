@@ -16,6 +16,7 @@ import { Menu, X } from "lucide-react";
 import { EMAIL, OFFICES, toTelHref } from "@/components/contact-offices";
 import {
   MediaDetailsTabs,
+  USER_PAUSED_ATTR,
   type MediaDetails,
 } from "@/components/media-details-tabs";
 import { PlatformImage } from "@/components/platform-image";
@@ -81,15 +82,15 @@ const FILM_DETAILS = {
   patrol: {
     title: "One patrol, three checkpoints, every stop proven",
     steps: [
-      { where: "Desk", text: "Supervisor assigns route, officer and time window" },
+      { where: "Control Room", text: "Supervisor assigns route, officer and time window" },
       { where: "Mobile", text: "Route lands on the officer's phone, short safety brief" },
-      { where: "Mobile", text: "Each stop: scan QR label + GPS geofence check" },
-      { where: "Desk", text: "Dashboard ticks each checkpoint verified, live" },
-      { where: "Desk", text: "Patrol marked Completed with every visit time" },
+      { where: "Mobile", text: "Each stop: scan QR label, location verified at each checkpoint" },
+      { where: "Control Room", text: "Dashboard ticks each checkpoint verified, live" },
+      { where: "Control Room", text: "Patrol marked Completed with every visit time" },
     ],
     points: [
       { label: "Assign", text: "Route, officer and time window sent to mobile in one step." },
-      { label: "Verify", text: "QR scan plus GPS geofence at every stop, in order, nothing skipped." },
+      { label: "Verify", text: "QR scan with location verified at each checkpoint, in order, nothing skipped." },
       { label: "Prove", text: "3 / 3 checkpoints recorded, timestamped and visible live." },
     ],
   },
@@ -97,10 +98,10 @@ const FILM_DETAILS = {
     title: "From one SOS press to all clear",
     steps: [
       { where: "Mobile", text: "Officer presses SOS once: live location + message sent" },
-      { where: "Console", text: "Supervisor reviews the scene, dispatches nearest responder" },
+      { where: "Control Room", text: "Supervisor reviews the scene, dispatches nearest responder" },
       { where: "Mobile", text: "Responder accepts, en route, arrives, all synced live" },
       { where: "Mobile", text: "Report filed with GPS, photo, outcome and timeline" },
-      { where: "Console", text: "Case closed, officer's SOS cleared automatically" },
+      { where: "Control Room", text: "Case closed, officer's SOS cleared automatically" },
     ],
     points: [
       { label: "Alert", text: "One press shares live location and a message with the control room." },
@@ -111,29 +112,29 @@ const FILM_DETAILS = {
   perimeter: {
     title: "Perimeter breach, verified, responded and closed in 3 minutes",
     steps: [
-      { where: "Console", text: "Priority 1 Perimeter Breached alarm arrives" },
-      { where: "Console", text: "Breach located on floor plan + 3D digital twin" },
-      { where: "Console", text: "Intrusion confirmed on live camera, threat level raised" },
-      { where: "Mobile", text: "Nearest officer runs guided SOP: safety, photo, checklist, evidence" },
-      { where: "Console", text: "Alarm resolved, audited report + SHA-256 ledger filed" },
+      { where: "Control Room", text: "Priority 1 Perimeter Breached alarm arrives" },
+      { where: "Control Room", text: "Breach located on floor plan + 3D digital twin" },
+      { where: "Control Room", text: "Intrusion confirmed on live camera, threat level raised" },
+      { where: "Mobile", text: "Nearest officer follows guided response steps: safety, photo, checklist, evidence" },
+      { where: "Control Room", text: "Alarm resolved, audited report + tamper-evident audit record filed" },
     ],
     points: [
       { label: "Verify", text: "Breach located on the digital twin and confirmed on live camera." },
-      { label: "Respond", text: "Nearest officer dispatched with guided, gated SOP steps synced live." },
-      { label: "Record", text: "Audited report with a hash-chained, role-controlled amendment ledger." },
+      { label: "Respond", text: "Nearest officer dispatched with guided response steps, synced live." },
+      { label: "Record", text: "Audited report with a secure, controlled audit history." },
     ],
   },
   fire: {
     title: "AI fire detection, from alarm to incident report",
     steps: [
-      { where: "Console", text: "Fire detected by AI server analytics, severe incident opened" },
-      { where: "Console", text: "Operator opens the live stream, AI flags the fire" },
-      { where: "Console", text: "Remote extinguisher activated, fire monitored to control" },
-      { where: "Console", text: "Alarm resolved" },
-      { where: "Auto", text: "Incident report with SOP trail filed: fire extinguished" },
+      { where: "Control Room", text: "AI analytics detect a possible fire and open a high-priority incident" },
+      { where: "Control Room", text: "Operator reviews the live camera and confirms the fire" },
+      { where: "Control Room", text: "Operator activates the remote fire-suppression system" },
+      { where: "Control Room", text: "Operator monitors the live camera until the fire is under control" },
+      { where: "Auto", text: "Incident closed with full SOP action history report automatically generated" },
     ],
     points: [
-      { label: "Detect", text: "AI confirms fire on the live camera feed at the reported location." },
+      { label: "Detect", text: "AI flags a possible fire for operator verification." },
       { label: "Act", text: "Remote extinguisher triggered and the fire monitored to control." },
       { label: "Report", text: "SOP action trail and outcome filed automatically." },
     ],
@@ -339,6 +340,26 @@ function mobileNavLinkClass(isActive: boolean) {
   return cn(
     "transition hover:text-secondary focus-visible:text-secondary",
     isActive ? "text-secondary" : "text-white/90",
+  );
+}
+
+function Subtitle({ text, className }: { text: string; className?: string }) {
+  return (
+    <p
+      className={cn(
+        "mx-auto mt-6 text-center text-sm leading-[1.4] md:mt-8",
+        className,
+      )}
+    >
+      {text.split("\n").map((line, i) => (
+        <span
+          key={i}
+          className={cn("block", i === 0 ? "text-white/60" : "text-white/90")}
+        >
+          {line}
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -564,7 +585,8 @@ function Frame({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;
-        if (entry.isIntersecting) node.play()?.catch(() => {});
+        if (entry.isIntersecting && !node.hasAttribute(USER_PAUSED_ATTR))
+          node.play()?.catch(() => {});
         else node.pause();
       },
       { threshold: 0.05 },
@@ -635,12 +657,14 @@ function Frame({
 function ScrollReveal({
   id,
   title,
+  subtitle,
   src,
   video,
   poster,
 }: {
   id: string;
   title?: string;
+  subtitle?: string;
   src: string;
   video?: boolean;
   poster?: string;
@@ -726,11 +750,10 @@ function ScrollReveal({
     return (
       <section id={id} ref={sectionRef} className="relative bg-black">
         {title ? (
-          <Headline
-            bounce
-            text={title}
-            className="px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24"
-          />
+          <div className="px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24">
+            <Headline bounce text={title} />
+            {subtitle ? <Subtitle text={subtitle} className="mb-6 md:mb-8" /> : null}
+          </div>
         ) : null}
         <div className="sticky top-0 h-screen overflow-hidden">
           <div
@@ -755,11 +778,10 @@ function ScrollReveal({
     <section id={id} ref={sectionRef} className="relative h-[240vh] bg-black">
       <div className="sticky top-0 flex h-screen flex-col overflow-hidden">
         {title ? (
-          <Headline
-            bounce
-            text={title}
-            className="shrink-0 px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24"
-          />
+          <div className="shrink-0 px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24">
+            <Headline bounce text={title} />
+            {subtitle ? <Subtitle text={subtitle} className="mb-6 md:mb-8" /> : null}
+          </div>
         ) : null}
         <div className="relative min-h-0 flex-1">
           <div
@@ -926,11 +948,13 @@ function AuraReveal({
 function HexReveal({
   id,
   title,
+  subtitle,
   src,
   poster,
 }: {
   id: string;
   title: string;
+  subtitle?: string;
   src: string;
   poster?: string;
 }) {
@@ -969,11 +993,10 @@ function HexReveal({
   if (smooth) {
     return (
       <section id={id} ref={sectionRef} className="relative bg-black">
-        <Headline
-          bounce
-          text={title}
-          className="px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24"
-        />
+        <div className="px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24">
+          <Headline bounce text={title} />
+          {subtitle ? <Subtitle text={subtitle} className="mb-6 md:mb-8" /> : null}
+        </div>
         <div ref={frameRef} className="relative w-full">
           <div
             ref={innerRef}
@@ -1007,11 +1030,10 @@ function HexReveal({
   return (
     <section id={id} ref={sectionRef} className="relative h-[280vh] bg-black">
       <div className="sticky top-0 flex h-screen flex-col overflow-hidden">
-        <Headline
-          bounce
-          text={title}
-          className="shrink-0 px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24"
-        />
+        <div className="shrink-0 px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24">
+          <Headline bounce text={title} />
+          {subtitle ? <Subtitle text={subtitle} className="mb-6 md:mb-8" /> : null}
+        </div>
         <div ref={frameRef} className="relative min-h-0 flex-1">
         <div
           className="absolute inset-0 bg-[#071014] will-change-[clip-path]"
@@ -1097,11 +1119,13 @@ function OpsSplit({
 function CalmBeat({
   id,
   title,
+  subtitle,
   src,
   poster,
 }: {
   id: string;
   title?: string;
+  subtitle?: string;
   src: string;
   poster?: string;
 }) {
@@ -1139,6 +1163,7 @@ function CalmBeat({
           text={title}
         />
       ) : null}
+      {title && subtitle ? <Subtitle text={subtitle} className="mb-8 md:mb-10" /> : null}
       <div
         className={cn(
           "relative mx-auto aspect-video max-w-[1280px] overflow-hidden rounded-[10px] bg-[#0b0b0b] shadow-[0_0_28px_rgba(61,184,207,0.45),0_12px_40px_rgba(0,0,0,0.6)] transition duration-[900ms] ease-out",
@@ -1289,7 +1314,8 @@ function LandingGothamScrollBody() {
         <>
           <CalmBeat
             id="explorer"
-            title={"See every device\nmapped in 3D"}
+            title={"Explore your operational\nsites in 3D"}
+            subtitle={"ArcGIS integration brings sites, buildings, infrastructure,\nand geographic context into an interactive 3D view."}
             src={MEDIA.gis}
             poster={MEDIA.gisPoster}
           />
@@ -1301,7 +1327,8 @@ function LandingGothamScrollBody() {
           />
           <CalmBeat
             id="scroll-floor"
-            title={"See every live camera\nin 3D"}
+            title={"Every site. Every asset.\nOne operational view."}
+            subtitle={"See the location, status, relationships, and active incidents of assets across\nall your operations—from a regional overview down to an individual device."}
             src={MEDIA.floor}
             poster={MEDIA.floorPoster}
           />
@@ -1310,7 +1337,8 @@ function LandingGothamScrollBody() {
         <>
           <ScrollReveal
             id="explorer"
-            title={"See every device\nmapped in 3D"}
+            title={"Explore your operational\nsites in 3D"}
+            subtitle={"ArcGIS integration brings sites, buildings, infrastructure,\nand geographic context into an interactive 3D view."}
             src={MEDIA.gis}
             video
             poster={MEDIA.gisPoster}
@@ -1327,7 +1355,8 @@ function LandingGothamScrollBody() {
 
           <HexReveal
             id="scroll-floor"
-            title={"See every live camera\nin 3D"}
+            title={"Every site. Every asset.\nOne operational view."}
+            subtitle={"See the location, status, relationships, and active incidents of assets across\nall your operations—from a regional overview down to an individual device."}
             src={MEDIA.floor}
             poster={MEDIA.floorPoster}
           />

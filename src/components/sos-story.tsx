@@ -11,6 +11,7 @@ import { Pause, Play } from "lucide-react";
 
 import {
   MediaDetailsTabs,
+  USER_PAUSED_ATTR,
   type MediaDetails,
 } from "@/components/media-details-tabs";
 
@@ -80,7 +81,11 @@ export function SosStory({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;
-        if (entry.isIntersecting && !userPaused.current)
+        if (
+          entry.isIntersecting &&
+          !userPaused.current &&
+          !node.hasAttribute(USER_PAUSED_ATTR)
+        )
           node.play()?.catch(() => {});
         else node.pause();
       },
@@ -144,6 +149,8 @@ export function SosStory({
                 className="absolute inset-0 h-full w-full object-cover"
               />
             ) : null}
+            {/* With details, the tab row carries play/pause and seek instead. */}
+            {details ? null : (
             <button
               type="button"
               onClick={togglePlay}
@@ -156,6 +163,7 @@ export function SosStory({
                 <Pause className="size-4" />
               )}
             </button>
+            )}
           </FilmFrame>
         </div>
       </div>
