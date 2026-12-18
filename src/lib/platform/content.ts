@@ -20,7 +20,7 @@ export const COMPANY_STATS: CompanyStat[] = [
   {
     value: 10,
     suffix: "+",
-    label: "Years of team experience in the field",
+    label: "Years trusted by Critical Operations",
     icon: "calendar",
   },
   {
@@ -58,7 +58,8 @@ export const CUSTOMER_CHALLENGES = [
 
 export const PLATFORM_INTRO = {
   eyebrow: "INTRO",
-  title: "Unified Risk Management Platform",
+  title: "Unified Operations Platform",
+  subtitle: "For AI Security & Control",
   description: "",
   image: "/platform/our-platform-site/monitor-gui.png",
   alt: "Simpnify unified monitoring console showing cameras, maps and alerts on a control room GUI",

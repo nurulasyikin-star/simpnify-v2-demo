@@ -20,7 +20,6 @@ import {
   type MediaDetails,
 } from "@/components/media-details-tabs";
 import { PlatformImage } from "@/components/platform-image";
-import { SosStory } from "@/components/sos-story";
 import {
   COMPANY_STATS_BAND_SURFACE_CLASS,
   PlatformStatBar,
@@ -28,24 +27,25 @@ import {
 import { PlatformIntroAnimatedHeadline } from "@/components/platform-intro-animated-headline";
 import { primaryNav } from "@/config/site-nav";
 import { COMPANY_STATS, PLATFORM_INTRO } from "@/lib/platform";
-import { AboutPledgeSpotlight } from "@/components/about-pledge-spotlight";
 import { publicAsset } from "@/lib/site-path";
 import { cn } from "@/lib/utils";
 
 const MEDIA = {
   cameras: publicAsset("/platform/landing-story/operator-map-radar-loop-3-drones.mp4"),
   camerasPoster: publicAsset("/platform/landing-story/operator-map-radar-loop-3-drones-poster.jpg"),
-  gis: publicAsset("/platform/landing-story/DT.mp4"),
-  gisPoster: publicAsset("/platform/landing-story/DT-poster.jpg"),
-  floor: publicAsset("/platform/floor-plan/FLOOR_PLAN.mp4"),
-  floorPoster: publicAsset("/platform/floor-plan/FLOOR_PLAN-poster.jpg"),
-  patrol: publicAsset("/platform/patrol/one-patrol-three-checkpoints-v4.mp4"),
-  patrolPoster: publicAsset("/platform/patrol/one-patrol-three-checkpoints-v4-poster.jpg"),
+  floor: publicAsset("/platform/digital-twin/asset-location-overview.mp4"),
+  floorPoster: publicAsset("/platform/digital-twin/asset-location-overview-poster.jpg"),
+  patrol: publicAsset("/platform/patrol/one-patrol-three-checkpoints-nfc.mp4"),
+  patrolPoster: publicAsset("/platform/patrol/one-patrol-three-checkpoints-nfc-poster.jpg"),
   sos: publicAsset("/platform/scenarios/SOS-response-demo-refined.mp4"),
   sosPoster: publicAsset("/platform/scenarios/SOS-response-demo-refined-poster.jpg"),
   perimeter: publicAsset("/platform/perimeter-intrusion/Perimeter Intrusion Response - Story (2).mp4"),
   perimeterPoster: publicAsset("/platform/perimeter-intrusion/Perimeter Intrusion Response - Story-poster.jpg"),
   fire: publicAsset("/platform/fire/FIRE_AI_edited_v6.mp4"),
+  workflow: publicAsset("/platform/landing-story/dynamic-workflow-engine.mp4"),
+  workflowPoster: publicAsset("/platform/landing-story/dynamic-workflow-engine.jpg"),
+  mobile: publicAsset("/platform/landing-story/mobile-perimeter-response.mp4"),
+  mobilePoster: publicAsset("/platform/landing-story/mobile-perimeter-response.jpg"),
   aura: publicAsset("/platform/aura/AURA.mp4"),
   auraPoster: publicAsset("/platform/aura/AURA-poster.jpg"),
 };
@@ -54,43 +54,54 @@ const MEDIA = {
 const MEDIA_HD: Partial<typeof MEDIA> = {
   cameras: publicAsset("/platform/landing-story/operator-map-radar-loop-3-drones.mp4"),
   camerasPoster: publicAsset("/platform/landing-story/operator-map-radar-loop-3-drones-poster.jpg"),
-  gis: publicAsset("/platform/landing-story/DT.mp4"),
-  gisPoster: publicAsset("/platform/landing-story/DT-poster.jpg"),
-  floor: publicAsset("/platform/floor-plan/FLOOR_PLAN.mp4"),
-  floorPoster: publicAsset("/platform/floor-plan/FLOOR_PLAN-poster.jpg"),
+  floor: publicAsset("/platform/digital-twin/asset-location-overview.mp4"),
+  floorPoster: publicAsset("/platform/digital-twin/asset-location-overview-poster.jpg"),
 };
 
 /** Encoded width of each clip/still; sized mode never draws past this by much. */
 const MEDIA_WIDTH: Record<string, number> = {
   [MEDIA.cameras]: 1530,
-  [MEDIA.gis]: 1920,
-  [MEDIA.floor]: 1280,
+  [MEDIA.floor]: 1920,
   [MEDIA.patrol]: 1920,
   [MEDIA.sos]: 1920,
   [MEDIA.perimeter]: 1920,
   [MEDIA.fire]: 1920,
+  [MEDIA.workflow]: 1920,
+  [MEDIA.mobile]: 1920,
   [MEDIA.aura]: 1920,
   [MEDIA_HD.cameras!]: 1530,
-  [MEDIA_HD.gis!]: 1920,
   [MEDIA_HD.floor!]: 1920,
 };
 
 const SIZED_MAX_UPSCALE = 1.15;
 
-/** DETAILS tab copy, written from what each film shows. */
+/** Workflow summaries for the use case Details tabs. */
 const FILM_DETAILS = {
+  radar: {
+    title: "From radar detection to operator review",
+    steps: [
+      { where: "Control Room", text: "Review a new radar track on the site map" },
+      { where: "Control Room", text: "Follow its movement relative to the monitored area" },
+      { where: "Control Room", text: "Check available camera views and decide whether to escalate" },
+    ],
+    points: [
+      { label: "Detect", text: "See where a new radar track appears around the site." },
+      { label: "Track", text: "Follow its position and direction on the operational map." },
+      { label: "Verify", text: "Review the track alongside available camera coverage." },
+    ],
+  },
   patrol: {
     title: "One patrol, three checkpoints, every stop proven",
     steps: [
       { where: "Control Room", text: "Supervisor assigns route, officer and time window" },
       { where: "Mobile", text: "Route lands on the officer's phone, short safety brief" },
-      { where: "Mobile", text: "Each stop: scan QR label, location verified at each checkpoint" },
+      { where: "Mobile", text: "Each stop: tap the NFC tag, location verified at each checkpoint" },
       { where: "Control Room", text: "Dashboard ticks each checkpoint verified, live" },
       { where: "Control Room", text: "Patrol marked Completed with every visit time" },
     ],
     points: [
       { label: "Assign", text: "Route, officer and time window sent to mobile in one step." },
-      { label: "Verify", text: "QR scan with location verified at each checkpoint, in order, nothing skipped." },
+      { label: "Verify", text: "NFC tap with location verified at each checkpoint, in order, nothing skipped." },
       { label: "Prove", text: "3 / 3 checkpoints recorded, timestamped and visible live." },
     ],
   },
@@ -150,6 +161,7 @@ export type GothamMode = {
   calm?: boolean;
   /** Use the remastered 1920px / 30fps films instead of the dithered originals. */
   hd?: boolean;
+  explorerLayout?: "a" | "b" | "c";
 };
 
 const GothamModeContext = createContext<GothamMode>({});
@@ -311,10 +323,10 @@ const SCROLL_NAV_SEGMENTS: { id: string; href: string | null }[] = [
   // Hero: no pill is active; the Simpnify logo carries the highlight instead.
   { id: "gate", href: null },
   { id: "scroll-about", href: "/about" },
-  { id: "explorer", href: "/demos" },
-  { id: "aura", href: "/demos" },
   { id: "scroll-floor", href: "/demos" },
-  { id: "scroll-mobile", href: "/demos" },
+  { id: "workflow-engine", href: "/demos" },
+  { id: "mobile-app", href: "/demos" },
+  { id: "aura", href: "/demos" },
   { id: "scroll-use-cases", href: "/solutions" },
   { id: "scroll-contact", href: "/contact" },
 ];
@@ -322,7 +334,7 @@ const SCROLL_NAV_SEGMENTS: { id: string; href: string | null }[] = [
 /** Where each pill should scroll on this page. */
 const NAV_SCROLL_TARGET: Record<string, string> = {
   "/about": "scroll-about",
-  "/demos": "explorer",
+  "/demos": "scroll-floor",
   "/solutions": "scroll-use-cases",
   "/contact": "scroll-contact",
 };
@@ -693,6 +705,7 @@ function Frame({
     if (!shouldLoad || !video) return;
     const node = videoRef.current;
     if (!node) return;
+    if (prefersReducedMotion()) return;
     if (!smooth) {
       const play = node.play();
       if (play) play.catch(() => {});
@@ -733,7 +746,6 @@ function Frame({
         ref={videoRef}
         src={src}
         poster={poster}
-        autoPlay
         muted
         loop
         playsInline
@@ -770,151 +782,6 @@ function Frame({
   );
 }
 
-function ScrollReveal({
-  id,
-  title,
-  subtitle,
-  src,
-  video,
-  poster,
-}: {
-  id: string;
-  title?: string;
-  subtitle?: string;
-  src: string;
-  video?: boolean;
-  poster?: string;
-}) {
-  const { smooth } = useContext(GothamModeContext);
-  const sectionRef = useRef<HTMLElement>(null);
-  const innerRef = useRef<HTMLDivElement>(null);
-
-  const progress = useScrollProgress(
-    sectionRef,
-    (section) => {
-      const vh = window.innerHeight;
-      const rect = section.getBoundingClientRect();
-      const start = vh * 0.6;
-      const end = -(rect.height - vh) * 0.8;
-      const t = (start - rect.top) / (start - end);
-      return Math.min(1, Math.max(0, t));
-    },
-    smooth,
-    () => {},
-  );
-
-  useEffect(() => {
-    if (!smooth) return;
-    const section = sectionRef.current;
-    const el = innerRef.current;
-    if (!section || !el) return;
-
-    const reduced = prefersReducedMotion();
-    const paint = (open: boolean) => {
-      const scale = reduced || open ? 1 : 0.8;
-      const t = (scale - 0.8) / 0.2;
-      el.style.transform = `scale(${scale})`;
-      el.style.borderRadius = `${(18 * (1 - t)) / scale}px`;
-    };
-
-    type Zone = "before" | "inside" | "after";
-    const readZone = (): Zone => {
-      const rect = section.getBoundingClientRect();
-      const vh = window.innerHeight;
-      if (rect.top >= vh * 0.92) return "before";
-      if (rect.bottom <= vh * 0.08) return "after";
-      return "inside";
-    };
-
-    let zone = readZone();
-    let open = reduced || zone !== "before";
-    paint(open);
-    if (!reduced) {
-      requestAnimationFrame(() => {
-        el.style.transition =
-          "transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.7s cubic-bezier(0.4, 0, 0.2, 1)";
-      });
-    }
-
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      const dir = y > lastY + 2 ? 1 : y < lastY - 2 ? -1 : 0;
-      lastY = y;
-      const next = readZone();
-      if (dir > 0 && zone === "before" && next !== "before") open = true;
-      if (dir < 0) {
-        const rect = section.getBoundingClientRect();
-        const vh = window.innerHeight;
-        const visible = Math.min(rect.bottom, vh) - Math.max(rect.top, 0);
-        if (visible <= 0 || (rect.top > 0 && visible < vh * 0.4)) open = false;
-        else open = true;
-      }
-      zone = next;
-      paint(open);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [smooth]);
-
-  if (smooth) {
-    return (
-      <section id={id} ref={sectionRef} className="relative bg-black">
-        {title ? (
-          <div className="px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24">
-            <Headline bounce text={title} />
-            {subtitle ? <Subtitle text={subtitle} className="mb-6 md:mb-8" /> : null}
-          </div>
-        ) : null}
-        <div className="sticky top-0 h-screen overflow-hidden">
-          <div
-            ref={innerRef}
-            className="absolute inset-0 origin-center overflow-hidden will-change-transform"
-            style={{ transform: "scale(0.8)", borderRadius: 22.5 }}
-          >
-            <Frame src={src} video={video} poster={poster} fill />
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  const eased = easeInOut(progress);
-  const lerp = (from: number, to: number) => from + (to - from) * eased;
-  const insetY = lerp(30, 0);
-  const insetX = lerp(32, 0);
-  const radius = lerp(18, 0);
-
-  return (
-    <section id={id} ref={sectionRef} className="relative h-[240vh] bg-black">
-      <div className="sticky top-0 flex h-screen flex-col overflow-hidden">
-        {title ? (
-          <div className="shrink-0 px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24">
-            <Headline bounce text={title} />
-            {subtitle ? <Subtitle text={subtitle} className="mb-6 md:mb-8" /> : null}
-          </div>
-        ) : null}
-        <div className="relative min-h-0 flex-1">
-          <div
-            className="absolute inset-0 will-change-[clip-path]"
-            style={{
-              clipPath: `inset(${insetY}% ${insetX}% round ${radius}px)`,
-            }}
-          >
-            <Frame src={src} video={video} poster={poster} />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** 0 = half width, centered. 1 = full screen width. */
 function auraWindow(eased: number) {
   const scale = 0.5 + 0.5 * eased;
   const insetX = ((1 - scale) / 2) * 100;
@@ -1167,66 +1034,40 @@ function OpsSplit({
   id,
   title,
   src,
-  video,
-  standIn,
-  flip,
+  poster,
   details,
-  children,
+  placeholder,
 }: {
-  id?: string;
+  id: string;
   title: string;
-  src?: string;
-  video?: boolean;
-  standIn?: boolean;
-  flip?: boolean;
-  details?: MediaDetails;
-  children?: ReactNode;
+  src: string;
+  poster?: string;
+  details: MediaDetails;
+  placeholder?: boolean;
 }) {
   const frameClass =
     "relative aspect-video overflow-hidden rounded-[10px] bg-[#0b0b0b] shadow-[0_0_28px_rgba(61,184,207,0.45),0_12px_40px_rgba(0,0,0,0.6)]";
-  const media = (
-    <>
-      {children ?? (src ? <Frame src={src} video={video} /> : null)}
-      {standIn ? (
-        <span className="absolute left-3 top-3 text-[10px] font-medium tracking-[0.16em] text-white/80">
-          STAND-IN STILL
-        </span>
-      ) : null}
-    </>
-  );
 
-  // Same grid, spacing and heading treatment as SosStory so every use case lines up.
   return (
     <section
       id={id}
       aria-label={title.replace(/\n/g, " ")}
       className="scroll-mt-20 bg-black px-6 py-16 md:px-16 md:py-24 lg:px-24"
     >
-      <div
-        className={cn(
-          "mx-auto grid max-w-[1440px] gap-10 lg:gap-16",
-          flip
-            ? "lg:grid-cols-[minmax(0,1.45fr)_minmax(260px,0.55fr)]"
-            : "lg:grid-cols-[minmax(260px,0.55fr)_minmax(0,1.45fr)]",
-        )}
-      >
-        {/* Title top-aligns with the Video/Details tabs; on mobile it always comes first. */}
-        <div className={cn("flex flex-col", flip && "lg:order-last")}>
-          <Headline
-            unstyled
-            text={title}
-            className="text-[clamp(2.5rem,4.5vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.04em]"
-          />
-        </div>
-        <div>
-          {details ? (
-            <MediaDetailsTabs details={details} frameClassName={frameClass}>
-              {media}
-            </MediaDetailsTabs>
-          ) : (
-            <div className={frameClass}>{media}</div>
-          )}
-        </div>
+      <div className="mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-[minmax(260px,0.55fr)_minmax(0,1.45fr)] lg:gap-16">
+        <Headline
+          unstyled
+          text={title}
+          className="text-[clamp(2.5rem,4.5vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.04em]"
+        />
+        <MediaDetailsTabs details={details} frameClassName={frameClass}>
+          <Frame src={src} video poster={poster} />
+          {placeholder ? (
+            <span className="pointer-events-none absolute left-3 top-3 rounded bg-black/80 px-2 py-1 text-xs font-medium text-white">
+              Placeholder video
+            </span>
+          ) : null}
+        </MediaDetailsTabs>
       </div>
     </section>
   );
@@ -1279,7 +1120,7 @@ function CalmBeat({
           text={title}
         />
       ) : null}
-      {title && subtitle ? <Subtitle text={subtitle} className="mb-8 md:mb-10" /> : null}
+      {subtitle ? <Subtitle text={subtitle} className="mb-8 md:mb-10" /> : null}
       <div
         className={cn(
           "relative mx-auto aspect-video max-w-[1280px] overflow-hidden rounded-[10px] bg-[#0b0b0b] shadow-[0_0_28px_rgba(61,184,207,0.45),0_12px_40px_rgba(0,0,0,0.6)] transition duration-[900ms] ease-out",
@@ -1333,8 +1174,8 @@ function GateHero({ children }: { children?: ReactNode }) {
         </div>
       </div>
 
-      <section id="gate" className="relative z-10 min-h-screen">
-        <div className="flex min-h-screen flex-col justify-end px-6 pb-8 pt-24 md:px-12 md:pb-10">
+      <section id="gate" className="relative z-10">
+        <div className="flex min-h-svh flex-col justify-end px-6 pb-12 pt-24 md:min-h-screen md:px-12 md:pb-10">
           <div className="mr-auto flex w-fit flex-col items-start">
             <h2 className="text-[clamp(4.5rem,16vw,11rem)] font-medium leading-none tracking-[-0.045em] text-white">
               Simpnify
@@ -1351,6 +1192,99 @@ function GateHero({ children }: { children?: ReactNode }) {
   );
 }
 
+const PLATFORM_DESCRIPTION_CLASS = "text-[18px] leading-relaxed text-white/85 md:text-[20px]";
+
+function PlatformShowcase({
+  variant = "a",
+  id,
+  title: headline,
+  subtitle,
+  src,
+  poster,
+  video = true,
+}: {
+  variant?: NonNullable<GothamMode["explorerLayout"]>;
+  id: string;
+  title: string;
+  subtitle: string;
+  src: string;
+  poster?: string;
+  video?: boolean;
+}) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const shrinking = variant === "a";
+  const sideBySide = variant === "b";
+  const floating = variant === "c";
+
+  useScrollProgress(
+    sectionRef,
+    (section) => Math.min(1, Math.max(0, (64 - section.getBoundingClientRect().top) / 240)),
+    true,
+    (progress) => {
+      const style = sectionRef.current?.style;
+      const visibility = Math.max(0, 1 - progress / 0.8);
+      style?.setProperty("--title-progress", String(progress));
+      style?.setProperty("--description-visibility", String(visibility));
+      style?.setProperty("--description-track", `${visibility}fr`);
+    },
+  );
+
+  const title = shrinking ? (
+    <Headline bounce text={headline} className="platform-showcase-title" />
+  ) : (
+    <h2 className="text-2xl font-semibold leading-tight text-white md:text-4xl">
+      {headline.replace(/\s+/g, " ")}
+    </h2>
+  );
+  const description = (
+    <p className={cn("mt-3", PLATFORM_DESCRIPTION_CLASS)}>
+      {subtitle}
+    </p>
+  );
+
+  return (
+    <section
+      ref={shrinking ? sectionRef : undefined}
+      id={id}
+      className={cn("scroll-mt-16 bg-black px-4 pb-24 pt-10 md:px-12 md:pt-16", shrinking && "[overflow-anchor:none]")}
+    >
+      <div className={cn(
+        "mx-auto",
+        sideBySide ? "max-w-7xl lg:grid lg:grid-cols-[1fr_2.5fr] lg:gap-10" : "text-center",
+        floating && "max-w-5xl",
+      )}>
+        {floating && <div className="mx-auto mb-5 max-w-2xl">{description}</div>}
+        <div className={cn(
+          "sticky top-16 z-10 mb-4 bg-black py-3",
+          sideBySide && "text-center lg:top-24 lg:mb-0 lg:self-start lg:text-left",
+        )}>
+          {floating ? (
+            <div className="mx-auto w-fit rounded-xl border border-cyan-300/30 bg-slate-900 px-5 py-3 shadow-lg">
+              {title}
+            </div>
+          ) : (
+            <>
+              {title}
+              {shrinking && (
+                <div className="platform-showcase-description mx-auto grid max-w-2xl">
+                  <div className="min-h-0 overflow-hidden">{description}</div>
+                </div>
+              )}
+              {sideBySide && <div className="hidden lg:block">{description}</div>}
+            </>
+          )}
+        </div>
+        <div className={cn("min-w-0", shrinking && "mx-auto w-full max-w-5xl")}>
+          {sideBySide && <div className="mx-auto mb-6 max-w-2xl text-center lg:hidden">{description}</div>}
+          <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-[#071014]">
+            <Frame src={src} poster={poster} video={video} contain />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function LandingGothamScroll({ mode = {} }: { mode?: GothamMode }) {
   return (
     <GothamModeContext.Provider value={mode}>
@@ -1362,6 +1296,10 @@ export function LandingGothamScroll({ mode = {} }: { mode?: GothamMode }) {
 function LandingGothamScrollBody() {
   const mode = useContext(GothamModeContext);
   const MEDIA = useMedia();
+  const FeatureSection = mode.calm
+    ? CalmBeat
+    : mode.explorerLayout === "a" ? PlatformShowcase : AuraReveal;
+  const OperationalViewSection = mode.explorerLayout === "a" ? PlatformShowcase : HexReveal;
   const [showSiteNav, setShowSiteNav] = useState(false);
   const [activeNavHref, setActiveNavHref] = useState<string | null>(null);
   useEffect(() => {
@@ -1413,107 +1351,103 @@ function LandingGothamScrollBody() {
           id="scroll-about"
           className="relative scroll-mt-0 border-t border-white/10 bg-gradient-to-b from-black/30 via-black/70 to-black px-6 pb-4 pt-12 md:px-16 md:pb-6 md:pt-16"
         >
-          <PlatformStatBar
-            stats={COMPANY_STATS}
-            className={COMPANY_STATS_BAND_SURFACE_CLASS}
-          />
-          <div className="mx-auto mt-20 max-w-6xl md:mt-32">
-            <Headline text={PLATFORM_INTRO.title} />
+          <div className="mx-auto max-w-6xl">
+            <Headline text={PLATFORM_INTRO.title} className="platform-showcase-title" />
+            <p className={cn("mt-6 text-center md:mt-8", PLATFORM_DESCRIPTION_CLASS)}>
+              {PLATFORM_INTRO.subtitle}
+            </p>
           </div>
           <div className="mt-24 w-full md:mt-36">
-            <AboutPledgeSpotlight />
+            <PlatformStatBar
+              stats={COMPANY_STATS}
+              className={COMPANY_STATS_BAND_SURFACE_CLASS}
+            />
           </div>
         </section>
       </GateHero>
 
       {mode.calm ? (
-        <>
-          <CalmBeat
-            id="explorer"
-            title={"Explore your operational\nsites in 3D"}
-            subtitle={"ArcGIS integration brings sites, buildings, infrastructure,\nand geographic context into an interactive 3D view."}
-            src={MEDIA.gis}
-            poster={MEDIA.gisPoster}
-          />
-          <CalmBeat
-            id="aura"
-            title={"Meet AURA, your AI\noperations assistant"}
-            subtitle={"Get clear answers and practical guidance without leaving\nyour operational workspace."}
-            src={MEDIA.aura}
-            poster={MEDIA.auraPoster}
-          />
-          <CalmBeat
-            id="scroll-floor"
-            title={"Every site. Every asset.\nOne operational view."}
-            subtitle={"See the location, status, relationships, and active incidents of assets across\nall your operations—from a regional overview down to an individual device."}
-            src={MEDIA.floor}
-            poster={MEDIA.floorPoster}
-          />
-        </>
+        <CalmBeat
+          id="scroll-floor"
+          title={"One Unified Operational View,\nfor every site, every asset"}
+          subtitle={"See the location, status, relationships, and active incidents of assets across\nall your operations—from a regional overview down to an individual device."}
+          src={MEDIA.floor}
+          poster={MEDIA.floorPoster}
+        />
       ) : (
         <>
-          <ScrollReveal
-            id="explorer"
-            title={"Explore your operational\nsites in 3D"}
-            subtitle={"ArcGIS integration brings sites, buildings, infrastructure,\nand geographic context into an interactive 3D view."}
-            src={MEDIA.gis}
-            video
-            poster={MEDIA.gisPoster}
-          />
-          <SectionGap />
-          <AuraReveal
-            id="aura"
-            title={"Meet AURA, your AI\noperations assistant"}
-            subtitle={"Get clear answers and practical guidance without leaving\nyour operational workspace."}
-            src={MEDIA.aura}
-            poster={MEDIA.auraPoster}
-          />
-
-          <SectionGap />
-
-          <HexReveal
+          <OperationalViewSection
             id="scroll-floor"
-            title={"Every site. Every asset.\nOne operational view."}
+            title={"One Unified Operational View,\nfor every site, every asset"}
             subtitle={"See the location, status, relationships, and active incidents of assets across\nall your operations—from a regional overview down to an individual device."}
             src={MEDIA.floor}
             poster={MEDIA.floorPoster}
           />
+
+          <SectionGap />
         </>
       )}
-      <SectionGap />
-      <OpsSplit
-        id="scroll-mobile"
-        title={"Patrol checkpoints\nverified on mobile"}
-        details={FILM_DETAILS.patrol}
-      >
-        <Frame src={MEDIA.patrol} video poster={MEDIA.patrolPoster} />
-      </OpsSplit>
-      <SectionGap />
-      <SosStory
-        id="scroll-use-cases"
-        src={MEDIA.sos}
-        poster={MEDIA.sosPoster}
-        details={FILM_DETAILS.sos}
-        heading={
-          <Headline
-            unstyled
-            text={"SOS\nin the field"}
-            className="text-[clamp(2.5rem,4.5vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.04em]"
-          />
-        }
+      <FeatureSection
+        id="workflow-engine"
+        title={"Dynamic Workflow Engine\nfor daily operations and critical incidents"}
+        subtitle="Create on-screen standard operating procedures (SOPs) that guide operators through each step and bring controls from multiple systems together. Track completed steps to support compliance and manage risk."
+        src={MEDIA.workflow}
+        poster={MEDIA.workflowPoster}
       />
-      <OpsSplit
-        title={"Perimeter\nintrusion"}
-        details={FILM_DETAILS.perimeter}
-      >
-        <Frame src={MEDIA.perimeter} video poster={MEDIA.perimeterPoster} />
-      </OpsSplit>
-      <OpsSplit
-        title={"Fire\non the site"}
-        src={MEDIA.fire}
-        video
-        details={FILM_DETAILS.fire}
+      {!mode.calm && <SectionGap />}
+      <FeatureSection
+        id="mobile-app"
+        title={"Advanced Mobile App\nfor every field operation"}
+        subtitle="Field teams can check patrol routes, respond to alerts, and send incident reports to the control room from their phones."
+        src={MEDIA.mobile}
+        poster={MEDIA.mobilePoster}
       />
+      {!mode.calm && <SectionGap />}
+      <FeatureSection
+        id="aura"
+        title={"Meet AURA, your AI\noperations assistant"}
+        subtitle="Get clear answers and practical guidance at your fingertips with natural language."
+        src={MEDIA.aura}
+        poster={MEDIA.auraPoster}
+      />
+      <SectionGap />
+      <div id="scroll-use-cases" className="scroll-mt-20">
+        <OpsSplit
+          id="scroll-radar"
+          title={"Radar\ntracking"}
+          src={MEDIA.cameras}
+          poster={MEDIA.camerasPoster}
+          details={FILM_DETAILS.radar}
+          placeholder
+        />
+        <OpsSplit
+          id="scroll-perimeter"
+          title={"Perimeter\nintrusion"}
+          src={MEDIA.perimeter}
+          poster={MEDIA.perimeterPoster}
+          details={FILM_DETAILS.perimeter}
+        />
+        <OpsSplit
+          id="scroll-fire"
+          title={"Fire\non the site"}
+          src={MEDIA.fire}
+          details={FILM_DETAILS.fire}
+        />
+        <OpsSplit
+          id="scroll-sos"
+          title={"SOS\nin the field"}
+          src={MEDIA.sos}
+          poster={MEDIA.sosPoster}
+          details={FILM_DETAILS.sos}
+        />
+        <OpsSplit
+          id="scroll-mobile"
+          title={"Patrol checkpoints\nverified on mobile"}
+          src={MEDIA.patrol}
+          poster={MEDIA.patrolPoster}
+          details={FILM_DETAILS.patrol}
+        />
+      </div>
 
       <AdvantageSection />
 
