@@ -35,6 +35,8 @@ const MEDIA = {
   camerasPoster: publicAsset("/platform/landing-story/operator-map-radar-loop-3-drones-poster.jpg"),
   floor: publicAsset("/platform/digital-twin/asset-location-overview.mp4"),
   floorPoster: publicAsset("/platform/digital-twin/asset-location-overview-poster.jpg"),
+  radar: publicAsset("/platform/radar/Radar-PTZ-Automatic-Handover.mp4"),
+  radarPoster: publicAsset("/platform/radar/Radar-PTZ-Automatic-Handover-poster.jpg"),
   patrol: publicAsset("/platform/patrol/one-patrol-three-checkpoints-nfc.mp4"),
   patrolPoster: publicAsset("/platform/patrol/one-patrol-three-checkpoints-nfc-poster.jpg"),
   sos: publicAsset("/platform/scenarios/SOS-response-demo-refined.mp4"),
@@ -42,7 +44,7 @@ const MEDIA = {
   perimeter: publicAsset("/platform/perimeter-intrusion/Perimeter Intrusion Response - Story (2).mp4"),
   perimeterPoster: publicAsset("/platform/perimeter-intrusion/Perimeter Intrusion Response - Story-poster.jpg"),
   fire: publicAsset("/platform/fire/FIRE_AI_edited_v6.mp4"),
-  workflow: publicAsset("/platform/landing-story/dynamic-workflow-engine.mp4"),
+  workflow: publicAsset("/platform/workflow/Dynamic-Workflow-Engine-Final.mp4"),
   workflowPoster: publicAsset("/platform/landing-story/dynamic-workflow-engine.jpg"),
   mobile: publicAsset("/platform/landing-story/mobile-perimeter-response.mp4"),
   mobilePoster: publicAsset("/platform/landing-story/mobile-perimeter-response.jpg"),
@@ -61,6 +63,7 @@ const MEDIA_HD: Partial<typeof MEDIA> = {
 /** Encoded width of each clip/still; sized mode never draws past this by much. */
 const MEDIA_WIDTH: Record<string, number> = {
   [MEDIA.cameras]: 1530,
+  [MEDIA.radar]: 1920,
   [MEDIA.floor]: 1920,
   [MEDIA.patrol]: 1920,
   [MEDIA.sos]: 1920,
@@ -1036,14 +1039,12 @@ function OpsSplit({
   src,
   poster,
   details,
-  placeholder,
 }: {
   id: string;
   title: string;
   src: string;
   poster?: string;
   details: MediaDetails;
-  placeholder?: boolean;
 }) {
   const frameClass =
     "relative aspect-video overflow-hidden rounded-[10px] bg-[#0b0b0b] shadow-[0_0_28px_rgba(61,184,207,0.45),0_12px_40px_rgba(0,0,0,0.6)]";
@@ -1062,11 +1063,6 @@ function OpsSplit({
         />
         <MediaDetailsTabs details={details} frameClassName={frameClass}>
           <Frame src={src} video poster={poster} />
-          {placeholder ? (
-            <span className="pointer-events-none absolute left-3 top-3 rounded bg-black/80 px-2 py-1 text-xs font-medium text-white">
-              Placeholder video
-            </span>
-          ) : null}
         </MediaDetailsTabs>
       </div>
     </section>
@@ -1415,10 +1411,9 @@ function LandingGothamScrollBody() {
         <OpsSplit
           id="scroll-radar"
           title={"Radar\ntracking"}
-          src={MEDIA.cameras}
-          poster={MEDIA.camerasPoster}
+          src={MEDIA.radar}
+          poster={MEDIA.radarPoster}
           details={FILM_DETAILS.radar}
-          placeholder
         />
         <OpsSplit
           id="scroll-perimeter"
