@@ -63,6 +63,16 @@ export function PlatformIntroAnimatedHeadline({
 
   useEffect(() => {
     const headline = headlineRef.current;
+    if (!headline) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      headline.toggleAttribute("data-offscreen", !entry.isIntersecting);
+    });
+    observer.observe(headline);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const headline = headlineRef.current;
     if (!headline || !bounce) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -177,13 +187,14 @@ export function PlatformIntroAnimatedHeadline({
         targetOffsetRef.current = 0;
         currentOffsetRef.current = 0;
         wordOffsetsRef.current = words.map(() => 0);
+        applyTransforms();
+        rafRef.current = 0;
+        return;
       }
 
       applyTransforms();
       rafRef.current = requestAnimationFrame(tick);
     };
-
-    rafRef.current = requestAnimationFrame(tick);
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -205,6 +216,7 @@ export function PlatformIntroAnimatedHeadline({
       if (delta === 0) return;
 
       scrollingRef.current = true;
+      if (!rafRef.current) rafRef.current = requestAnimationFrame(tick);
       targetOffsetRef.current = clampOffset(
         targetOffsetRef.current + delta * SCROLL_PULL,
       );
@@ -226,6 +238,7 @@ export function PlatformIntroAnimatedHeadline({
         clearTimeout(scrollIdleTimerRef.current);
       }
       cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
     };
   }, [words.length, drift, bounce]);
 

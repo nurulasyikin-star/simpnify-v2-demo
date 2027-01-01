@@ -17,6 +17,7 @@ import { EMAIL, OFFICES, toTelHref } from "@/components/contact-offices";
 import {
   MediaDetailsTabs,
   USER_PAUSED_ATTR,
+  VideoTabActive,
   type MediaDetails,
 } from "@/components/media-details-tabs";
 import { PlatformImage } from "@/components/platform-image";
@@ -667,6 +668,38 @@ function LandingPillHeader({
   );
 }
 
+function useVisiblePlayback(ref: RefObject<HTMLVideoElement | null>, loaded: boolean) {
+  const active = useContext(VideoTabActive);
+  useEffect(() => {
+    const video = ref.current;
+    if (!loaded || !video) return;
+    if (!active) {
+      video.pause();
+      return;
+    }
+
+    let visible = false;
+    const sync = () => {
+      if (!visible || document.hidden) {
+        video.pause();
+      } else if (!prefersReducedMotion() && !video.hasAttribute(USER_PAUSED_ATTR)) {
+        video.play().catch(() => {});
+      }
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= 0.05;
+      sync();
+    }, { threshold: 0.05 });
+    observer.observe(video);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      video.pause();
+    };
+  }, [ref, loaded, active]);
+}
+
 function Frame({
   src,
   video,
@@ -704,28 +737,7 @@ function Frame({
     return () => observer.disconnect();
   }, [smooth]);
 
-  useEffect(() => {
-    if (!shouldLoad || !video) return;
-    const node = videoRef.current;
-    if (!node) return;
-    if (prefersReducedMotion()) return;
-    if (!smooth) {
-      const play = node.play();
-      if (play) play.catch(() => {});
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry) return;
-        if (entry.isIntersecting && !node.hasAttribute(USER_PAUSED_ATTR))
-          node.play()?.catch(() => {});
-        else node.pause();
-      },
-      { threshold: 0.05 },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [shouldLoad, video, smooth]);
+  useVisiblePlayback(videoRef, shouldLoad && !!video);
 
   const sourceWidth = MEDIA_WIDTH[src];
   const capped = Boolean(sized && sourceWidth && !fill && !contain);
@@ -752,7 +764,7 @@ function Frame({
         muted
         loop
         playsInline
-        preload={smooth ? "metadata" : "auto"}
+        preload={poster ? "none" : "metadata"}
         className={mediaClass}
         style={mediaStyle}
       />
@@ -967,7 +979,7 @@ function HexReveal({
   );
 
   useReachToggle(
-    smooth,
+    smooth ?? false,
     sectionRef,
     innerRef,
     (el) => {
@@ -1055,12 +1067,17 @@ function OpsSplit({
       aria-label={title.replace(/\n/g, " ")}
       className="scroll-mt-20 bg-black px-6 py-16 md:px-16 md:py-24 lg:px-24"
     >
-      <div className="mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-[minmax(260px,0.55fr)_minmax(0,1.45fr)] lg:gap-16">
-        <Headline
-          unstyled
-          text={title}
-          className="text-[clamp(2.5rem,4.5vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.04em]"
-        />
+      <div className="mx-auto grid max-w-[1440px] gap-6 lg:grid-cols-[minmax(270px,0.58fr)_minmax(0,1.42fr)] lg:gap-16">
+        <div className="min-w-0 space-y-3 lg:space-y-4">
+          <p className="flex items-center gap-3 text-base font-medium tracking-wide text-[#60c7d8] before:h-px before:w-8 before:bg-current md:text-xl lg:h-10">
+            e.g. Use Case
+          </p>
+          <Headline
+            unstyled
+            text={title}
+            className="text-[clamp(2.5rem,4.5vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.04em]"
+          />
+        </div>
         <MediaDetailsTabs details={details} frameClassName={frameClass}>
           <Frame src={src} video poster={poster} />
         </MediaDetailsTabs>
@@ -1133,6 +1150,7 @@ function CalmBeat({
 function GateHero({ children }: { children?: ReactNode }) {
   const media = useMedia();
   const videoRef = useRef<HTMLVideoElement>(null);
+  useVisiblePlayback(videoRef, true);
 
   useEffect(() => {
     const reduced = window.matchMedia(
@@ -1159,11 +1177,10 @@ function GateHero({ children }: { children?: ReactNode }) {
             ref={videoRef}
             src={media.cameras}
             poster={media.camerasPoster}
-            autoPlay
             loop
             muted
             playsInline
-            preload="auto"
+            preload="metadata"
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 to-black/25" />
@@ -1207,51 +1224,44 @@ function PlatformShowcase({
   poster?: string;
   video?: boolean;
 }) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const shrinking = variant === "a";
+  const centered = variant === "a";
   const sideBySide = variant === "b";
   const floating = variant === "c";
 
-  useScrollProgress(
-    sectionRef,
-    (section) => Math.min(1, Math.max(0, (64 - section.getBoundingClientRect().top) / 240)),
-    true,
-    (progress) => {
-      const style = sectionRef.current?.style;
-      const visibility = Math.max(0, 1 - progress / 0.8);
-      style?.setProperty("--title-progress", String(progress));
-      style?.setProperty("--description-visibility", String(visibility));
-      style?.setProperty("--description-track", `${visibility}fr`);
-    },
-  );
-
-  const title = shrinking ? (
-    <Headline bounce text={headline} className="platform-showcase-title" />
+  const titleText = headline.replace(/\s+/g, " ");
+  const title = centered ? (
+    <Headline text={titleText} className="platform-feature-title" />
   ) : (
     <h2 className="text-2xl font-semibold leading-tight text-white md:text-4xl">
-      {headline.replace(/\s+/g, " ")}
+      {titleText}
     </h2>
   );
   const description = (
-    <p className={cn("mt-3", PLATFORM_DESCRIPTION_CLASS)}>
+    <p className={cn(
+      "mt-3",
+      PLATFORM_DESCRIPTION_CLASS,
+      centered && "mx-auto max-w-5xl lg:leading-8",
+      centered && id !== "workflow-engine" && "lg:text-[22px]",
+    )}>
       {subtitle}
     </p>
   );
 
   return (
     <section
-      ref={shrinking ? sectionRef : undefined}
       id={id}
-      className={cn("scroll-mt-16 bg-black px-4 pb-24 pt-10 md:px-12 md:pt-16", shrinking && "[overflow-anchor:none]")}
+      className="scroll-mt-16 bg-black px-4 pb-24 pt-10 md:px-12 md:pt-16"
     >
       <div className={cn(
         "mx-auto",
         sideBySide ? "max-w-7xl lg:grid lg:grid-cols-[1fr_2.5fr] lg:gap-10" : "text-center",
+        centered && "max-w-[76rem]",
         floating && "max-w-5xl",
       )}>
         {floating && <div className="mx-auto mb-5 max-w-2xl">{description}</div>}
         <div className={cn(
-          "sticky top-16 z-10 mb-4 bg-black py-3",
+          "mb-4 bg-black py-3",
+          !centered && "sticky top-16 z-10",
           sideBySide && "text-center lg:top-24 lg:mb-0 lg:self-start lg:text-left",
         )}>
           {floating ? (
@@ -1261,16 +1271,12 @@ function PlatformShowcase({
           ) : (
             <>
               {title}
-              {shrinking && (
-                <div className="platform-showcase-description mx-auto grid max-w-2xl">
-                  <div className="min-h-0 overflow-hidden">{description}</div>
-                </div>
-              )}
+              {centered && description}
               {sideBySide && <div className="hidden lg:block">{description}</div>}
             </>
           )}
         </div>
-        <div className={cn("min-w-0", shrinking && "mx-auto w-full max-w-5xl")}>
+        <div className={cn("min-w-0", centered && "mx-auto max-w-5xl")}>
           {sideBySide && <div className="mx-auto mb-6 max-w-2xl text-center lg:hidden">{description}</div>}
           <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-[#071014]">
             <Frame src={src} poster={poster} video={video} contain />
@@ -1289,30 +1295,28 @@ export function LandingGothamScroll({ mode = {} }: { mode?: GothamMode }) {
   );
 }
 
-function LandingGothamScrollBody() {
+function ScrollNavigation() {
   const mode = useContext(GothamModeContext);
-  const MEDIA = useMedia();
-  const FeatureSection = mode.calm
-    ? CalmBeat
-    : mode.explorerLayout === "a" ? PlatformShowcase : AuraReveal;
-  const OperationalViewSection = mode.explorerLayout === "a" ? PlatformShowcase : HexReveal;
   const [showSiteNav, setShowSiteNav] = useState(false);
   const [activeNavHref, setActiveNavHref] = useState<string | null>(null);
   useEffect(() => {
+    const gate = document.getElementById("gate");
+    const segments = SCROLL_NAV_SEGMENTS.map(({ id, href }) => ({
+      element: document.getElementById(id),
+      href,
+    }));
     const syncScrollState = () => {
-      const gate = document.getElementById("gate");
       if (gate) {
         const bottom = gate.getBoundingClientRect().bottom;
         setShowSiteNav(bottom < window.innerHeight * 0.42);
       }
 
-      const marker = window.scrollY + window.innerHeight * 0.38;
+      const marker = window.innerHeight * 0.38;
       let href: string | null = null;
-      for (const segment of SCROLL_NAV_SEGMENTS) {
-        const el = document.getElementById(segment.id);
-        if (!el) continue;
-        const top = el.getBoundingClientRect().top + window.scrollY;
-        if (top <= marker) href = segment.href;
+      for (const segment of segments) {
+        if (!segment.element) continue;
+        if (segment.element.getBoundingClientRect().top > marker) break;
+        href = segment.href;
       }
       setActiveNavHref(href);
     };
@@ -1338,9 +1342,20 @@ function LandingGothamScrollBody() {
     };
   }, [mode.smooth]);
 
+  return <LandingPillHeader solid={showSiteNav} activeHref={activeNavHref} />;
+}
+
+function LandingGothamScrollBody() {
+  const mode = useContext(GothamModeContext);
+  const MEDIA = useMedia();
+  const FeatureSection = mode.calm
+    ? CalmBeat
+    : mode.explorerLayout === "a" ? PlatformShowcase : AuraReveal;
+  const OperationalViewSection = mode.explorerLayout === "a" ? PlatformShowcase : HexReveal;
+
   return (
     <div className="relative bg-black text-white">
-      <LandingPillHeader solid={showSiteNav}activeHref={activeNavHref} />
+      <ScrollNavigation />
 
       <GateHero>
         <section
@@ -1406,7 +1421,22 @@ function LandingGothamScrollBody() {
         src={MEDIA.aura}
         poster={MEDIA.auraPoster}
       />
-      <SectionGap />
+      <div className="px-6 md:px-16">
+        <div className={cn(COMPANY_STATS_BAND_SURFACE_CLASS, "flex items-center justify-center gap-8")}>
+          <span aria-hidden="true" className="hidden h-px max-w-40 flex-1 bg-gradient-to-r from-transparent to-cyan-300/60 md:block" />
+          <p className={cn(PLATFORM_DESCRIPTION_CLASS, "text-center text-balance")}>
+            For complete features, please{" "}
+            <a
+              href="#scroll-contact"
+              className="whitespace-nowrap rounded-sm font-semibold text-cyan-300 underline decoration-cyan-300/50 underline-offset-[6px] transition-colors hover:text-white hover:decoration-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
+            >
+              contact us
+            </a>{" "}
+            for further info.
+          </p>
+          <span aria-hidden="true" className="hidden h-px max-w-40 flex-1 bg-gradient-to-l from-transparent to-cyan-300/60 md:block" />
+        </div>
+      </div>
       <div id="scroll-use-cases" className="scroll-mt-20">
         <OpsSplit
           id="scroll-radar"

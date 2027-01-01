@@ -4,8 +4,7 @@ import Link from "next/link";
 import { FollowUsOn } from "@/components/follow-us-on";
 import { legalLinks } from "@/config/site-nav";
 
-const TAGLINE =
-  "Unified platform for industrial and critical infrastructure operations.";
+const TAGLINE = "Unified platform for critical operations.";
 
 export function SiteFooter() {
   return (
@@ -25,9 +24,9 @@ export function SiteFooter() {
                 height={32}
                 className="h-8 w-8"
               />
-              <p className="text-lg text-secondary">Simpnify</p>
+              <span className="text-[24px] leading-none tracking-tight text-secondary">Simpnify</span>
             </Link>
-            <p className="mt-3 max-w-xs text-sm leading-6 text-platform-muted">
+            <p className="max-w-xs text-base leading-6 text-platform-muted">
               {TAGLINE}
             </p>
           </div>

@@ -461,37 +461,23 @@
   letter-spacing: -0.02em;
 }
 
+.platform-feature-title {
+  font-size: clamp(1.375rem, 5.75vw, 3.5rem);
+}
+
+#workflow-engine .platform-feature-title {
+  font-size: clamp(1.25rem, 5vw, 3.5rem);
+}
+
+@media (width >= 64rem) {
+  .platform-feature-title {
+    margin-top: -1.0625rem;
+  }
+}
+
 .platform-showcase-title {
   --title-start: calc(clamp(2.5rem, 7.25vw, 6.5rem) - 2px);
   font-size: var(--title-start);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .platform-showcase-description {
-    grid-template-rows: minmax(0, var(--description-track, 1fr));
-    opacity: var(--description-visibility, 1);
-    padding-bottom: calc(var(--description-visibility, 1) * 1.5rem);
-  }
-
-  .platform-showcase-description p {
-    --description-size: 18px;
-    font-size: calc(var(--description-size) - (1 - var(--description-visibility, 1)) * 4px);
-  }
-
-  .platform-showcase-title {
-    --title-end: calc(1.5rem - 2px);
-    font-size: calc(var(--title-start) + (var(--title-end) - var(--title-start)) * var(--title-progress, 0));
-  }
-
-  @media (width >= 48rem) {
-    .platform-showcase-description p {
-      --description-size: 20px;
-    }
-
-    .platform-showcase-title {
-      --title-end: calc(2.25rem - 2px);
-    }
-  }
 }
 
 .platform-intro-headline-word {
@@ -514,6 +500,12 @@
 .platform-intro-headline-word--highlight {
   color: #ffffff;
   animation: platform-intro-word-highlight 6s ease-in-out infinite;
+}
+
+[data-offscreen] .platform-intro-headline-word {
+  animation-play-state: paused;
+  will-change: auto;
+  backface-visibility: visible;
 }
 
 @media (prefers-reduced-motion: reduce) {

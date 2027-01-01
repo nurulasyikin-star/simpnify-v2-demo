@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  createContext,
   useCallback,
   useEffect,
   useId,
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils";
  * autoplay leaves it paused when it comes back on screen.
  */
 export const USER_PAUSED_ATTR = "data-user-paused";
+export const VideoTabActive = createContext(true);
 
 function formatTime(seconds: number) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -215,7 +217,9 @@ export function MediaDetailsTabs({
             tab === "video" ? "opacity-100" : "pointer-events-none opacity-0",
           )}
         >
-          {children}
+          <VideoTabActive.Provider value={tab === "video"}>
+            {children}
+          </VideoTabActive.Provider>
           <FilmControls panelRef={videoPanelRef} disabled={tab !== "video"} />
         </div>
 
