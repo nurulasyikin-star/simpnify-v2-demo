@@ -64,7 +64,7 @@ export function PlatformIntroAnimatedHeadline({
           );
         });
         return lines.length > 1 ? (
-          <span key={lineIndex} className="block">
+          <span key={lineIndex} className="block max-lg:inline max-lg:mr-[0.28em] max-lg:last:mr-0">
             {rendered}
           </span>
         ) : (

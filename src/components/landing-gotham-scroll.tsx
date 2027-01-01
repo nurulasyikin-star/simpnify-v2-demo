@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { Binoculars, Cpu, Layers, Menu, X, Zap } from "lucide-react";
+import { Binoculars, Cpu, Layers, Maximize2, Menu, X, Zap } from "lucide-react";
 
 import { EMAIL, OFFICES, toTelHref } from "@/components/contact-offices";
 import {
@@ -157,13 +157,13 @@ function pillNavLinkClass(isActive: boolean) {
 
 function mobileNavLinkClass(isActive: boolean) {
   return cn(
-    "transition hover:text-secondary focus-visible:text-secondary",
+    "min-h-11 transition hover:text-secondary focus-visible:text-secondary",
     isActive ? "text-secondary" : "text-white/90",
   );
 }
 
 function SectionGap() {
-  return <div aria-hidden className="h-[8vh] bg-black" />;
+  return <div aria-hidden className="hidden bg-black lg:block lg:h-[8vh]" />;
 }
 
 const ADVANTAGES = [
@@ -397,7 +397,7 @@ function LandingPillHeader({
             aria-expanded={mobileOpen}
             aria-controls="landing-mobile-nav"
             onClick={() => setMobileOpen((open) => !open)}
-            className="rounded-sm bg-white/10 p-2 text-white transition hover:bg-secondary/20 lg:hidden"
+            className="grid size-11 place-items-center rounded-lg bg-white/10 text-white transition hover:bg-secondary/20 lg:hidden"
           >
             <span className="sr-only">
               {mobileOpen ? "Close menu" : "Open menu"}
@@ -414,9 +414,9 @@ function LandingPillHeader({
           <nav
             id="landing-mobile-nav"
             aria-label="Mobile"
-            className="border-t border-white/10 pb-4 lg:hidden"
+            className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 pb-3 lg:hidden"
           >
-            <ul className="flex flex-col gap-3 pt-4 text-base">
+            <ul className="flex flex-col gap-1 pt-2 text-base">
               {primaryNav.map((item) => {
                 const inPage = Boolean(NAV_SCROLL_TARGET[item.href]);
                 const isActive = activeHref === item.href;
@@ -474,6 +474,29 @@ function Frame({ src, poster }: { src: string; poster: string }) {
   const active = useContext(VideoTabActive);
   useVisiblePlayback(videoRef, shouldLoad, active);
 
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!shouldLoad || !video) return;
+    const syncControls = () => {
+      video.controls = document.fullscreenElement === video;
+    };
+    video.addEventListener("fullscreenchange", syncControls);
+    return () => video.removeEventListener("fullscreenchange", syncControls);
+  }, [shouldLoad]);
+
+  async function expandVideo() {
+    const video = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (!video) return;
+    try {
+      if (document.fullscreenEnabled) await video.requestFullscreen();
+      else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+      else video.controls = true;
+    } catch {
+      // Leave native playback controls available when fullscreen is blocked.
+      video.controls = true;
+    }
+  }
+
   return (
     <div ref={sentinelRef} className="absolute inset-0 flex items-center justify-center bg-black">
       {shouldLoad && (
@@ -487,6 +510,18 @@ function Frame({ src, poster }: { src: string; poster: string }) {
           preload="none"
           className="max-h-full max-w-full object-contain"
         />
+      )}
+      {shouldLoad && active && (
+        <button
+          type="button"
+          aria-label="View video fullscreen"
+          onClick={expandVideo}
+          className="absolute right-0 top-0 grid size-11 place-items-center text-white lg:hidden"
+        >
+          <span className="rounded-full bg-black/65 p-2">
+            <Maximize2 className="size-4" aria-hidden />
+          </span>
+        </button>
       )}
     </div>
   );
@@ -512,17 +547,17 @@ function OpsSplit({
     <section
       id={id}
       aria-label={title.replace(/\n/g, " ")}
-      className="scroll-mt-20 bg-black px-6 py-16 md:px-16 md:py-24 lg:px-24"
+      className="scroll-mt-20 bg-black px-4 py-8 md:px-12 lg:px-24 lg:py-24"
     >
-      <div className="mx-auto grid max-w-[1440px] gap-6 lg:grid-cols-[minmax(270px,0.58fr)_minmax(0,1.42fr)] lg:gap-16">
-        <div className="min-w-0 space-y-3 lg:space-y-4">
+      <div className="mx-auto grid max-w-[1440px] gap-4 lg:grid-cols-[minmax(270px,0.58fr)_minmax(0,1.42fr)] lg:gap-16">
+        <div className="min-w-0 space-y-2 lg:space-y-4">
           <p className="flex items-center gap-3 text-base font-medium tracking-wide text-[#60c7d8] before:h-px before:w-8 before:bg-current md:text-xl lg:h-10">
             e.g. Use Case
           </p>
           <Headline
             unstyled
             text={title}
-            className="text-[clamp(2.5rem,4.5vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.04em]"
+            className="text-[clamp(2.5rem,4.5vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.04em] max-lg:text-balance max-lg:text-[clamp(1.75rem,7.7vw,2.5rem)] max-lg:leading-[1.1]"
           />
         </div>
         <MediaDetailsTabs details={details} frameClassName={frameClass}>
@@ -602,11 +637,11 @@ function PlatformShowcase({
   poster: string;
 }) {
   return (
-    <section id={id} className="scroll-mt-16 bg-black px-4 pb-24 pt-10 md:px-12 md:pt-16">
-      <div className="mx-auto mb-4 max-w-[76rem] py-3 text-center">
+    <section id={id} className="scroll-mt-16 bg-black px-4 py-8 md:px-12 lg:pb-24 lg:pt-16">
+      <div className="mx-auto mb-5 max-w-[76rem] text-center lg:mb-4 lg:py-3">
         <Headline text={title} className="platform-feature-title" />
         <p className={cn(
-          "mx-auto mt-3 max-w-5xl lg:leading-8",
+          "mx-auto mt-3 max-w-5xl max-lg:text-pretty max-md:text-base max-md:leading-6 lg:leading-8",
           PLATFORM_DESCRIPTION_CLASS,
           id !== "workflow-engine" && "lg:text-[22px]",
         )}>
@@ -687,15 +722,15 @@ export function LandingGothamScroll() {
       <GateHero>
         <section
           id="scroll-about"
-          className="relative scroll-mt-0 border-t border-white/10 bg-gradient-to-b from-black/30 via-black/70 to-black px-6 pb-4 pt-12 md:px-16 md:pb-6 md:pt-16"
+          className="relative scroll-mt-16 border-t border-white/10 bg-gradient-to-b from-black/30 via-black/70 to-black px-4 pb-4 pt-8 md:px-12 md:pb-6 lg:scroll-mt-0 lg:px-16 lg:pt-16"
         >
           <div className="mx-auto max-w-6xl">
             <Headline text={PLATFORM_INTRO.title} className="platform-showcase-title" />
-            <p className={cn("mt-6 text-center md:mt-8", PLATFORM_DESCRIPTION_CLASS)}>
+            <p className={cn("mt-3 text-center lg:mt-8", PLATFORM_DESCRIPTION_CLASS)}>
               {PLATFORM_INTRO.subtitle}
             </p>
           </div>
-          <div className="mt-24 w-full md:mt-36">
+          <div className="mt-8 w-full lg:mt-36">
             <PlatformStatBar
               stats={COMPANY_STATS}
               className={COMPANY_STATS_BAND_SURFACE_CLASS}
@@ -735,7 +770,7 @@ export function LandingGothamScroll() {
         src={MEDIA.aura}
         poster={MEDIA.auraPoster}
       />
-      <div className="px-6 md:px-16">
+      <div className="px-4 md:px-12 lg:px-16">
         <div className={cn(COMPANY_STATS_BAND_SURFACE_CLASS, "flex items-center justify-center gap-8")}>
           <span aria-hidden="true" className="hidden h-px max-w-40 flex-1 bg-gradient-to-r from-transparent to-cyan-300/60 md:block" />
           <p className={cn(PLATFORM_DESCRIPTION_CLASS, "text-center text-balance")}>

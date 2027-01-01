@@ -480,6 +480,20 @@
   font-size: var(--title-start);
 }
 
+@media (width < 64rem) {
+  .platform-feature-title,
+  #workflow-engine .platform-feature-title {
+    font-size: clamp(1.5rem, 6.6vw, 2.75rem);
+    line-height: 1.14;
+    text-wrap: balance;
+  }
+
+  .platform-showcase-title {
+    font-size: clamp(1.875rem, 8vw, 3rem);
+    text-wrap: balance;
+  }
+}
+
 @keyframes platform-intro-word-highlight {
   0%,
   100% {

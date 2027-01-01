@@ -40,6 +40,9 @@ export function SiteHeader() {
     setMobileOpen(false);
   }, [pathname]);
 
+  // The platform has its own section navigation.
+  if (pathname.replace(/\/$/, "") === SIMPNIFY_HOME) return null;
+
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-[var(--platform-surface)]/90 font-sans text-white backdrop-blur-md">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

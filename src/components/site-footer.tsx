@@ -13,6 +13,7 @@ export function SiteFooter() {
           <div>
             <Link
               href="/our-platform"
+              prefetch={false}
               className="flex items-center gap-2.5 transition hover:opacity-80"
               aria-label="Simpnify platform"
             >

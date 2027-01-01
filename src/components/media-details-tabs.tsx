@@ -104,7 +104,7 @@ function FilmControls({
         onClick={toggle}
         disabled={inactive}
         aria-label={paused ? "Play film" : "Pause film"}
-        className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#5ed4e8] to-[#1f7f93] text-[#041014] shadow-[0_0_14px_rgba(61,184,207,0.45),inset_0_1px_0_rgba(255,255,255,0.55)] transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+        className="grid size-8 max-lg:size-11 shrink-0 place-items-center rounded-full bg-gradient-to-b from-[#5ed4e8] to-[#1f7f93] text-[#041014] shadow-[0_0_14px_rgba(61,184,207,0.45),inset_0_1px_0_rgba(255,255,255,0.55)] transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
       >
         {paused ? (
           <Play className="size-3.5 translate-x-px fill-current" />
@@ -122,9 +122,9 @@ function FilmControls({
         onChange={(e) => seek(Number(e.currentTarget.value))}
         aria-label="Seek film"
         aria-valuetext={`${formatTime(time)} of ${formatTime(duration)}`}
-        className="h-1 min-w-0 flex-1 cursor-pointer appearance-none rounded-full accent-[#5ed4e8] [&::-moz-range-thumb]:size-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#5ed4e8] [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#5ed4e8] [&::-webkit-slider-thumb]:shadow-[0_0_8px_rgba(94,212,232,0.8)]"
+        className="h-1 max-lg:h-11 max-lg:bg-[length:100%_4px] max-lg:bg-center max-lg:bg-no-repeat min-w-0 flex-1 cursor-pointer appearance-none rounded-full accent-[#5ed4e8] [&::-moz-range-thumb]:size-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#5ed4e8] [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#5ed4e8] [&::-webkit-slider-thumb]:shadow-[0_0_8px_rgba(94,212,232,0.8)]"
         style={{
-          background: `linear-gradient(to right, #5ed4e8 ${progress}%, rgba(255,255,255,0.18) ${progress}%)`,
+          backgroundImage: `linear-gradient(to right, #5ed4e8 ${progress}%, rgba(255,255,255,0.18) ${progress}%)`,
         }}
       />
       <span className="shrink-0 font-mono text-[11px] tabular-nums text-white/80">
@@ -190,7 +190,7 @@ export function MediaDetailsTabs({
               aria-controls={`${baseId}-${t.key}`}
               onClick={() => setTab(t.key)}
               className={cn(
-                "rounded-full px-3.5 py-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary",
+                "rounded-full px-3.5 py-1.5 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary max-lg:min-h-11 max-lg:px-5",
                 selected
                   ? "bg-gradient-to-b from-[#5ed4e8] to-[#1f7f93] font-semibold text-[#041014] shadow-[0_0_18px_rgba(61,184,207,0.55),inset_0_1px_0_rgba(255,255,255,0.55)]"
                   : "text-white/75 hover:bg-white/10 hover:text-white",
@@ -202,13 +202,14 @@ export function MediaDetailsTabs({
         })}
       </div>
 
-      <div className={cn("relative", frameClassName)}>
+      <div className={cn("relative", frameClassName, tab === "details" && "max-lg:aspect-auto")}>
         <div
           ref={videoPanelRef}
           id={`${baseId}-video`}
           role="tabpanel"
           aria-labelledby={`${baseId}-video-tab`}
           aria-hidden={tab !== "video"}
+          inert={tab !== "video"}
           className={cn(
             "group/film absolute inset-0 transition-opacity duration-300",
             tab === "video" ? "opacity-100" : "pointer-events-none opacity-0",
@@ -225,9 +226,10 @@ export function MediaDetailsTabs({
           role="tabpanel"
           aria-labelledby={`${baseId}-details-tab`}
           aria-hidden={tab !== "details"}
+          inert={tab !== "details"}
           className={cn(
             "absolute inset-0 overflow-y-auto bg-[#1d2125] p-6 transition-opacity duration-300 md:p-10",
-            tab === "details" ? "opacity-100" : "pointer-events-none opacity-0",
+            tab === "details" ? "opacity-100 max-lg:static max-lg:overflow-visible max-lg:p-4" : "pointer-events-none opacity-0",
           )}
         >
           <h3 className="text-lg font-medium leading-snug text-white md:text-xl">
