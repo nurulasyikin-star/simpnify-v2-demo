@@ -126,10 +126,8 @@ function escapeDrawtext(s) {
 }
 
 const WORKFLOW_PNG = path.join(
-  root,
-  "public",
-  "platform",
-  "our-platform-site",
+  __dirname,
+  "assets",
   "workflow-builder.png",
 );
 
@@ -189,10 +187,8 @@ function makePresenterMp4(ffmpeg, seg, outPath) {
 }
 
 const LOCAL_HERO_MP4 = path.join(
-  root,
-  "public",
-  "platform",
-  "our-platform-site",
+  __dirname,
+  "assets",
   "energy-marine-cameras-hero.mp4",
 );
 

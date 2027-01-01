@@ -24,21 +24,21 @@ export default function ReportsPage() {
         </p>
         <ul className="mt-6 space-y-3 text-sm">
           <li>
-            <Link
+            <a
               href={pdf}
               className="font-semibold text-secondary underline-offset-2 hover:underline"
             >
               Open PDF report
-            </Link>
+            </a>
             <span className="mt-1 block text-xs text-platform-subtle">{pdf}</span>
           </li>
           <li>
-            <Link
+            <a
               href={manifest}
               className="font-semibold text-secondary underline-offset-2 hover:underline"
             >
               Manifest (JSON)
-            </Link>
+            </a>
             <span className="mt-1 block text-xs text-platform-subtle">{manifest}</span>
           </li>
           <li>

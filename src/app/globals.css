@@ -480,12 +480,6 @@
   font-size: var(--title-start);
 }
 
-.platform-intro-headline-word {
-  opacity: 1;
-  will-change: transform;
-  backface-visibility: hidden;
-}
-
 @keyframes platform-intro-word-highlight {
   0%,
   100% {
@@ -504,8 +498,6 @@
 
 [data-offscreen] .platform-intro-headline-word {
   animation-play-state: paused;
-  will-change: auto;
-  backface-visibility: visible;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -520,10 +512,6 @@
   .dashboard-live,
   .dashboard-live-sweep {
     animation: none;
-  }
-
-  .platform-intro-headline-word {
-    transform: none !important;
   }
 
   .platform-intro-headline-word--highlight {

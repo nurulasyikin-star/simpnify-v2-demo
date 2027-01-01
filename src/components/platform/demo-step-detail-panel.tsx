@@ -1,14 +1,32 @@
+"use client";
+
+import { useRef } from "react";
+import { useVisiblePlayback } from "@/components/use-visible-playback";
 import type { HubCard } from "@/lib/platform/types";
 import { publicAsset } from "@/lib/site-path";
 
 import { PlatformScenarioButton } from "./scenario-button";
 
-const STEP_PREVIEWS: Record<string, { src: string; alt: string }> = {
-  "floor-plan": {
-    src: "/platform/floor-plan/final-floor-plan.gif",
-    alt: "Floor Plan Studio with 2D plan, 3D geometry, and device placement",
-  },
-};
+function FloorPlanPreview() {
+  const ref = useRef<HTMLVideoElement>(null);
+  useVisiblePlayback(ref);
+
+  return (
+    <video
+      ref={ref}
+      src={publicAsset("/platform/floor-plan/final-floor-plan.mp4")}
+      poster={publicAsset("/platform/floor-plan/final-floor-plan-poster.jpg")}
+      aria-label="Floor Plan Studio with 2D plan, 3D geometry, and device placement"
+      width={1280}
+      height={720}
+      preload="none"
+      muted
+      loop
+      playsInline
+      className="mx-auto block h-auto max-h-[calc(100svh-16rem)] w-full object-contain"
+    />
+  );
+}
 
 export function formatDemoStepLabel(number: string) {
   return `Step ${parseInt(number, 10)}`;
@@ -45,18 +63,14 @@ export function DemoStepDetailContent({
 }
 
 export function DemoStepDetailPanel({ card }: { card: HubCard }) {
-  const preview = STEP_PREVIEWS[card.slug];
+  const preview = card.slug === "floor-plan";
 
   return (
     <article className="platform-hub-card">
       <DemoStepDetailContent card={card} includeButton={false} />
       {preview ? (
         <div className="mt-5 overflow-hidden rounded-lg border border-white/10 bg-[#071318]">
-          <img
-            src={publicAsset(preview.src)}
-            alt={preview.alt}
-            className="mx-auto block h-auto max-h-[calc(100svh-16rem)] w-full object-contain"
-          />
+          <FloorPlanPreview />
         </div>
       ) : null}
       {card.href ? (

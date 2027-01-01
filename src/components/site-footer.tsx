@@ -2,7 +2,6 @@ import { PlatformImage } from "@/components/platform-image";
 import Link from "next/link";
 
 import { FollowUsOn } from "@/components/follow-us-on";
-import { legalLinks } from "@/config/site-nav";
 
 const TAGLINE = "Unified platform for critical operations.";
 
@@ -33,25 +32,9 @@ export function SiteFooter() {
           <FollowUsOn />
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-platform-subtle">
-            © 2026 Simpnify Sdn Bhd. All rights reserved.
-          </p>
-          <nav aria-label="Legal">
-            <ul className="flex flex-wrap gap-x-6 gap-y-2">
-              {legalLinks.map(({ label, href }) => (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    className="text-sm text-platform-muted transition hover:text-secondary"
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
+        <p className="border-t border-white/10 pt-6 text-sm text-platform-subtle">
+          © 2026 Simpnify Sdn Bhd. All rights reserved.
+        </p>
       </div>
     </footer>
   );

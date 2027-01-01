@@ -13,11 +13,8 @@ import { Pause, Play } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-/**
- * Set on a film's <video> when the visitor pauses it by hand, so scroll-driven
- * autoplay leaves it paused when it comes back on screen.
- */
-export const USER_PAUSED_ATTR = "data-user-paused";
+import { USER_PAUSED_ATTR } from "@/components/use-visible-playback";
+
 export const VideoTabActive = createContext(true);
 
 function formatTime(seconds: number) {

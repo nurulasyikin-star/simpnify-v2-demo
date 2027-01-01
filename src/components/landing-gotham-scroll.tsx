@@ -1,14 +1,11 @@
 "use client";
 
 import {
-  createContext,
   useContext,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
-  type RefObject,
 } from "react";
 import Link from "next/link";
 import { Binoculars, Cpu, Layers, Menu, X, Zap } from "lucide-react";
@@ -16,16 +13,16 @@ import { Binoculars, Cpu, Layers, Menu, X, Zap } from "lucide-react";
 import { EMAIL, OFFICES, toTelHref } from "@/components/contact-offices";
 import {
   MediaDetailsTabs,
-  USER_PAUSED_ATTR,
   VideoTabActive,
   type MediaDetails,
 } from "@/components/media-details-tabs";
+import { useVisiblePlayback } from "@/components/use-visible-playback";
 import { PlatformImage } from "@/components/platform-image";
 import {
   COMPANY_STATS_BAND_SURFACE_CLASS,
   PlatformStatBar,
 } from "@/components/platform/stat-bar";
-import { PlatformIntroAnimatedHeadline } from "@/components/platform-intro-animated-headline";
+import { PlatformIntroAnimatedHeadline as Headline } from "@/components/platform-intro-animated-headline";
 import { primaryNav } from "@/config/site-nav";
 import { COMPANY_STATS, PLATFORM_INTRO } from "@/lib/platform";
 import { publicAsset } from "@/lib/site-path";
@@ -45,6 +42,7 @@ const MEDIA = {
   perimeter: publicAsset("/platform/perimeter-intrusion/Perimeter Intrusion Response - Story (2).mp4"),
   perimeterPoster: publicAsset("/platform/perimeter-intrusion/Perimeter Intrusion Response - Story-poster.jpg"),
   fire: publicAsset("/platform/fire/FIRE_AI_edited_v6.mp4"),
+  firePoster: publicAsset("/platform/fire/fire-preview.jpg"),
   workflow: publicAsset("/platform/workflow/Dynamic-Workflow-Engine-Final.mp4"),
   workflowPoster: publicAsset("/platform/landing-story/dynamic-workflow-engine.jpg"),
   mobile: publicAsset("/platform/landing-story/mobile-perimeter-response.mp4"),
@@ -52,32 +50,6 @@ const MEDIA = {
   aura: publicAsset("/platform/aura/AURA.mp4"),
   auraPoster: publicAsset("/platform/aura/AURA-poster.jpg"),
 };
-
-/** De-dithered, 30fps, 1920px remasters of the soft films (tmp/hd-films). */
-const MEDIA_HD: Partial<typeof MEDIA> = {
-  cameras: publicAsset("/platform/landing-story/operator-map-radar-loop-3-drones.mp4"),
-  camerasPoster: publicAsset("/platform/landing-story/operator-map-radar-loop-3-drones-poster.jpg"),
-  floor: publicAsset("/platform/digital-twin/asset-location-overview.mp4"),
-  floorPoster: publicAsset("/platform/digital-twin/asset-location-overview-poster.jpg"),
-};
-
-/** Encoded width of each clip/still; sized mode never draws past this by much. */
-const MEDIA_WIDTH: Record<string, number> = {
-  [MEDIA.cameras]: 1530,
-  [MEDIA.radar]: 1920,
-  [MEDIA.floor]: 1920,
-  [MEDIA.patrol]: 1920,
-  [MEDIA.sos]: 1920,
-  [MEDIA.perimeter]: 1920,
-  [MEDIA.fire]: 1920,
-  [MEDIA.workflow]: 1920,
-  [MEDIA.mobile]: 1920,
-  [MEDIA.aura]: 1920,
-  [MEDIA_HD.cameras!]: 1530,
-  [MEDIA_HD.floor!]: 1920,
-};
-
-const SIZED_MAX_UPSCALE = 1.15;
 
 /** Workflow summaries for the use case Details tabs. */
 const FILM_DETAILS = {
@@ -156,181 +128,12 @@ const FILM_DETAILS = {
   },
 } satisfies Record<string, MediaDetails>;
 
-export type GothamMode = {
-  /** Compositor-only scroll motion, eased; videos pause off screen; no headline drift. */
-  smooth?: boolean;
-  /** Media capped near its encoded width and letterboxed instead of stretched. */
-  sized?: boolean;
-  /** Short one-shot reveals instead of tall scroll-scrubbed sections. */
-  calm?: boolean;
-  /** Use the remastered 1920px / 30fps films instead of the dithered originals. */
-  hd?: boolean;
-  explorerLayout?: "a" | "b" | "c";
-};
-
-const GothamModeContext = createContext<GothamMode>({});
-
-function useMedia() {
-  const { hd } = useContext(GothamModeContext);
-  return hd ? { ...MEDIA, ...MEDIA_HD } : MEDIA;
-}
-
-function easeInOut(t: number) {
-  return t * t * (3 - 2 * t);
-}
-
-function prefersReducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function useScrollProgress(
-  sectionRef: RefObject<HTMLElement | null>,
-  measure: (section: HTMLElement) => number,
-  smooth: boolean | undefined,
-  apply: (eased: number) => void,
-) {
-  const [progress, setProgress] = useState(0);
-  const measureRef = useRef(measure);
-  const applyRef = useRef(apply);
-  measureRef.current = measure;
-  applyRef.current = apply;
-
-  useEffect(() => {
-    const read = () => {
-      const section = sectionRef.current;
-      return section ? measureRef.current(section) : 0;
-    };
-
-    let raf = 0;
-
-    if (!smooth) {
-      const update = () => {
-        raf = 0;
-        setProgress(read());
-      };
-      const onScroll = () => {
-        if (!raf) raf = requestAnimationFrame(update);
-      };
-      update();
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll);
-      return () => {
-        window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", onScroll);
-        cancelAnimationFrame(raf);
-      };
-    }
-
-    let current = read();
-    let target = current;
-    let running = false;
-    applyRef.current(easeInOut(current));
-
-    const tick = () => {
-      current += (target - current) * 0.16;
-      if (Math.abs(target - current) < 0.001) {
-        current = target;
-        running = false;
-      }
-      applyRef.current(easeInOut(current));
-      if (running) raf = requestAnimationFrame(tick);
-    };
-    const onScroll = () => {
-      target = read();
-      if (!running) {
-        running = true;
-        raf = requestAnimationFrame(tick);
-      }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, [smooth, sectionRef]);
-
-  return progress;
-}
-
-/** Opens on the way in, closes on the way back. One screen tall, so scroll is not held. */
-function useReachToggle(
-  enabled: boolean,
-  sectionRef: RefObject<HTMLElement | null>,
-  targetRef: RefObject<HTMLElement | null>,
-  paint: (el: HTMLElement, open: boolean) => void,
-  transition: string,
-) {
-  const paintRef = useRef(paint);
-  paintRef.current = paint;
-
-  useEffect(() => {
-    if (!enabled) return;
-    const section = sectionRef.current;
-    const el = targetRef.current;
-    if (!section || !el) return;
-
-    const reduced = prefersReducedMotion();
-    const draw = (open: boolean) => paintRef.current(el, reduced || open);
-
-    type Zone = "before" | "inside" | "after";
-    const readZone = (): Zone => {
-      const rect = section.getBoundingClientRect();
-      const vh = window.innerHeight;
-      if (rect.top >= vh) return "before";
-      if (rect.bottom <= 0) return "after";
-      return "inside";
-    };
-
-    let zone = readZone();
-    let open = reduced || zone !== "before";
-    draw(open);
-    if (!reduced) {
-      requestAnimationFrame(() => {
-        el.style.transition = transition;
-      });
-    }
-
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      const dir = y > lastY + 2 ? 1 : y < lastY - 2 ? -1 : 0;
-      lastY = y;
-      const next = readZone();
-      const prev = open;
-      if (dir > 0 && zone === "before" && next !== "before") open = true;
-      if (dir < 0 && zone === "after" && next !== "after") open = false;
-      if (dir < 0 && next === "before" && zone !== "before") open = false;
-      zone = next;
-      if (open !== prev) draw(open);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [enabled, sectionRef, targetRef, transition]);
-}
-
-function Headline(
-  props: Omit<Parameters<typeof PlatformIntroAnimatedHeadline>[0], "drift">,
-) {
-  const { smooth } = useContext(GothamModeContext);
-  return <PlatformIntroAnimatedHeadline {...props} drift={!smooth} />;
-}
-
 /** In-page scroll order → header pill to highlight (matches primaryNav hrefs). */
 const SCROLL_NAV_SEGMENTS: { id: string; href: string | null }[] = [
   // Hero: no pill is active; the Simpnify logo carries the highlight instead.
   { id: "gate", href: null },
   { id: "scroll-about", href: "/about" },
   { id: "scroll-floor", href: "/demos" },
-  { id: "workflow-engine", href: "/demos" },
-  { id: "mobile-app", href: "/demos" },
-  { id: "aura", href: "/demos" },
   { id: "scroll-use-cases", href: "/solutions" },
   { id: "scroll-contact", href: "/contact" },
 ];
@@ -356,26 +159,6 @@ function mobileNavLinkClass(isActive: boolean) {
   return cn(
     "transition hover:text-secondary focus-visible:text-secondary",
     isActive ? "text-secondary" : "text-white/90",
-  );
-}
-
-function Subtitle({ text, className }: { text: string; className?: string }) {
-  return (
-    <p
-      className={cn(
-        "mx-auto mt-6 text-center text-sm leading-[1.4] md:mt-8",
-        className,
-      )}
-    >
-      {text.split("\n").map((line, i) => (
-        <span
-          key={i}
-          className="block text-white"
-        >
-          {line}
-        </span>
-      ))}
-    </p>
   );
 }
 
@@ -526,7 +309,7 @@ function LandingPillHeader({
       className={cn(
         "fixed inset-x-0 top-0 z-50 border-b font-sans text-white transition-colors duration-500",
         solid || mobileOpen
-          ? "border-white/5 bg-[var(--platform-surface)]/90 backdrop-blur-md"
+          ? "border-white/5 bg-[var(--platform-surface)]"
           : "border-transparent bg-gradient-to-b from-black/60 to-transparent",
       )}
     >
@@ -668,57 +451,8 @@ function LandingPillHeader({
   );
 }
 
-function useVisiblePlayback(ref: RefObject<HTMLVideoElement | null>, loaded: boolean) {
-  const active = useContext(VideoTabActive);
-  useEffect(() => {
-    const video = ref.current;
-    if (!loaded || !video) return;
-    if (!active) {
-      video.pause();
-      return;
-    }
-
-    let visible = false;
-    const sync = () => {
-      if (!visible || document.hidden) {
-        video.pause();
-      } else if (!prefersReducedMotion() && !video.hasAttribute(USER_PAUSED_ATTR)) {
-        video.play().catch(() => {});
-      }
-    };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.intersectionRatio >= 0.05;
-      sync();
-    }, { threshold: 0.05 });
-    observer.observe(video);
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", sync);
-      video.pause();
-    };
-  }, [ref, loaded, active]);
-}
-
-function Frame({
-  src,
-  video,
-  position = "center",
-  poster,
-  fill = false,
-  contain = false,
-}: {
-  src: string;
-  video?: boolean;
-  position?: "center" | "top";
-  poster?: string;
-  /** Draw edge to edge. Skips the sized-mode letterbox. */
-  fill?: boolean;
-  /** Show the whole frame, including its header. No crop. */
-  contain?: boolean;
-}) {
-  const { smooth, sized } = useContext(GothamModeContext);
-  const sentinelRef = useRef<HTMLSpanElement>(null);
+function Frame({ src, poster }: { src: string; poster: string }) {
+  const sentinelRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [shouldLoad, setShouldLoad] = useState(false);
 
@@ -731,317 +465,30 @@ function Frame({
         setShouldLoad(true);
         observer.disconnect();
       },
-      { rootMargin: smooth ? "300px 0px" : "600px 0px" },
+      { rootMargin: "300px 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [smooth]);
+  }, []);
 
-  useVisiblePlayback(videoRef, shouldLoad && !!video);
-
-  const sourceWidth = MEDIA_WIDTH[src];
-  const capped = Boolean(sized && sourceWidth && !fill && !contain);
-
-  const fit =
-    position === "top"
-      ? "object-cover object-top"
-      : "object-cover object-center";
-  const mediaClass = contain
-    ? "max-h-full max-w-full object-contain"
-    : capped
-      ? "h-auto max-h-full w-full object-contain"
-      : `absolute inset-0 h-full w-full ${fit}`;
-  const mediaStyle = capped
-    ? { maxWidth: `min(100%, ${Math.round(sourceWidth * SIZED_MAX_UPSCALE)}px)` }
-    : undefined;
-
-  const media =
-    shouldLoad && video ? (
-      <video
-        ref={videoRef}
-        src={src}
-        poster={poster}
-        muted
-        loop
-        playsInline
-        preload={poster ? "none" : "metadata"}
-        className={mediaClass}
-        style={mediaStyle}
-      />
-    ) : shouldLoad && !video ? (
-      <img
-        src={src}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        className={mediaClass}
-        style={mediaStyle}
-      />
-    ) : null;
+  const active = useContext(VideoTabActive);
+  useVisiblePlayback(videoRef, shouldLoad, active);
 
   return (
-    <>
-      <span
-        ref={sentinelRef}
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-      />
-      {contain || capped ? (
-        <div className="absolute inset-0 flex items-center justify-center bg-black">
-          {media}
-        </div>
-      ) : (
-        media
+    <div ref={sentinelRef} className="absolute inset-0 flex items-center justify-center bg-black">
+      {shouldLoad && (
+        <video
+          ref={videoRef}
+          src={src}
+          poster={poster}
+          muted
+          loop
+          playsInline
+          preload="none"
+          className="max-h-full max-w-full object-contain"
+        />
       )}
-    </>
-  );
-}
-
-function auraWindow(eased: number) {
-  const scale = 0.5 + 0.5 * eased;
-  const insetX = ((1 - scale) / 2) * 100;
-  return `inset(0% ${insetX.toFixed(2)}% 0% ${insetX.toFixed(2)}%)`;
-}
-
-function AuraReveal({
-  id,
-  title,
-  subtitle,
-  src,
-  poster,
-}: {
-  id: string;
-  title: string;
-  subtitle?: string;
-  src: string;
-  poster?: string;
-}) {
-  const { smooth } = useContext(GothamModeContext);
-  const sectionRef = useRef<HTMLElement>(null);
-  const innerRef = useRef<HTMLDivElement>(null);
-
-  const progress = useScrollProgress(
-    sectionRef,
-    (section) => {
-      if (prefersReducedMotion()) return 1;
-      const vh = window.innerHeight;
-      const rect = section.getBoundingClientRect();
-      const travel = Math.max(vh, rect.height - vh);
-      const scrolled = Math.min(travel, Math.max(0, -rect.top));
-      return scrolled / travel;
-    },
-    smooth,
-    () => {},
-  );
-
-  useLayoutEffect(() => {
-    if (!smooth) return;
-    const section = sectionRef.current;
-    const el = innerRef.current;
-    if (!section || !el) return;
-
-    const reduced = prefersReducedMotion();
-    const startScale = 0.8;
-    const paint = (open: boolean) => {
-      const scale = reduced || open ? 1 : startScale;
-      const t = (scale - startScale) / (1 - startScale);
-      el.style.clipPath = "none";
-      el.style.transform = `scale(${scale})`;
-      el.style.borderRadius = `${(18 * (1 - t)) / scale}px`;
-    };
-
-    const frame = el.parentElement ?? el;
-    type Zone = "before" | "inside" | "after";
-    const metrics = () => {
-      const rect = frame.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const visible = Math.min(rect.bottom, vh) - Math.max(rect.top, 0);
-      const full = frame.offsetHeight || rect.height;
-      return { rect, vh, visible, full };
-    };
-    const readZone = (): Zone => {
-      const { rect, vh } = metrics();
-      if (rect.bottom <= 0) return "after";
-      if (rect.top >= vh) return "before";
-      return "inside";
-    };
-
-    let zone = readZone();
-    let open = reduced || zone !== "before";
-    paint(open);
-    if (!reduced) {
-      requestAnimationFrame(() => {
-        el.style.transition =
-          "transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.7s cubic-bezier(0.4, 0, 0.2, 1)";
-      });
-    }
-
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      const down = y > lastY + 8;
-      const up = y < lastY;
-      lastY = y;
-      const next = readZone();
-      const wasOpen = open;
-      if (down && zone === "before" && next !== "before") open = true;
-      if (up) {
-        const { visible } = metrics();
-        open = visible > 0;
-      }
-      zone = next;
-      if (open !== wasOpen) paint(open);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [smooth]);
-
-  if (smooth) {
-    return (
-      <section id={id} ref={sectionRef} className="relative bg-black">
-        <div className="px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24">
-          <Headline bounce text={title} />
-          {subtitle ? <Subtitle text={subtitle} className="mb-6 md:mb-8" /> : null}
-        </div>
-        {/* 16:9 frame capped to the viewport (minus the fixed header) so the
-            whole capture is visible on any monitor, never cropped. */}
-        <div className="relative w-full">
-          <div
-            ref={innerRef}
-            className="relative mx-auto aspect-video w-full max-w-[calc((100svh-5rem)*16/9)] origin-center overflow-hidden bg-[#071014] will-change-transform"
-          >
-            <Frame src={src} video poster={poster} fill />
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  const eased = easeInOut(progress);
-  return (
-    <section id={id} ref={sectionRef} className="relative h-[280vh] bg-black">
-      <div className="sticky top-0 flex h-screen flex-col overflow-hidden">
-        <div className="shrink-0 px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24">
-          <Headline bounce text={title} />
-          {subtitle ? <Subtitle text={subtitle} className="mb-6 md:mb-8" /> : null}
-        </div>
-        <div className="relative min-h-0 flex-1">
-          <div
-            className="absolute inset-0 overflow-hidden bg-[#071014] will-change-[clip-path]"
-            style={{ clipPath: auraWindow(eased), transform: "none" }}
-          >
-            <Frame src={src} video poster={poster} contain />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function HexReveal({
-  id,
-  title,
-  subtitle,
-  src,
-  poster,
-}: {
-  id: string;
-  title: string;
-  subtitle?: string;
-  src: string;
-  poster?: string;
-}) {
-  const { smooth } = useContext(GothamModeContext);
-  const sectionRef = useRef<HTMLElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
-  const innerRef = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-
-  const progress = useScrollProgress(
-    sectionRef,
-    (section) => {
-      const box = frameRef.current;
-      if (box && !smooth) setSize({ w: box.clientWidth, h: box.clientHeight });
-      if (prefersReducedMotion()) return 1;
-      const vh = window.innerHeight;
-      const rect = section.getBoundingClientRect();
-      const travel = Math.max(vh, rect.height - vh);
-      const scrolled = Math.min(travel, Math.max(0, -rect.top));
-      return scrolled / travel;
-    },
-    smooth,
-    () => {},
-  );
-
-  useReachToggle(
-    smooth ?? false,
-    sectionRef,
-    innerRef,
-    (el) => {
-      el.style.transform = "scale(1)";
-    },
-    "transform 0.7s cubic-bezier(0.4, 0, 0.2, 1)",
-  );
-
-  if (smooth) {
-    return (
-      <section id={id} ref={sectionRef} className="relative bg-black">
-        <div className="px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24">
-          <Headline bounce text={title} />
-          {subtitle ? <Subtitle text={subtitle} className="mb-6 md:mb-8" /> : null}
-        </div>
-        <div ref={frameRef} className="relative w-full">
-          <div
-            ref={innerRef}
-            className="relative aspect-[3840/1856] w-full overflow-hidden bg-[#071014]"
-          >
-            <Frame src={src} video poster={poster} fill />
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  const eased = easeInOut(progress);
-  const cx = size.w / 2;
-  const cy = size.h / 2;
-  const startScale = 0.65;
-  const scale = startScale + (1 - startScale) * eased;
-  const halfW = cx * scale;
-  const halfH = cy * scale;
-  const points = [
-    [cx - halfW, cy - halfH],
-    [cx + halfW, cy - halfH],
-    [cx + halfW, cy + halfH],
-    [cx - halfW, cy + halfH],
-  ] as const;
-  const clip = size.w
-    ? `polygon(${points.map(([x, y]) => `${x}px ${y}px`).join(", ")})`
-    : `inset(${((1 - startScale) / 2) * 100}%)`;
-  const outlineOpacity = Math.max(0, 1 - eased * 1.4);
-
-  return (
-    <section id={id} ref={sectionRef} className="relative h-[280vh] bg-black">
-      <div className="sticky top-0 flex h-screen flex-col overflow-hidden">
-        <div className="shrink-0 px-6 pb-6 pt-20 md:px-16 md:pb-8 md:pt-24">
-          <Headline bounce text={title} />
-          {subtitle ? <Subtitle text={subtitle} className="mb-6 md:mb-8" /> : null}
-        </div>
-        <div ref={frameRef} className="relative min-h-0 flex-1">
-        <div
-          className="absolute inset-0 bg-[#071014] will-change-[clip-path]"
-          style={{ clipPath: clip }}
-        >
-          <Frame src={src} video poster={poster} />
-        </div>
-        </div>
-      </div>
-    </section>
+    </div>
   );
 }
 
@@ -1055,7 +502,7 @@ function OpsSplit({
   id: string;
   title: string;
   src: string;
-  poster?: string;
+  poster: string;
   details: MediaDetails;
 }) {
   const frameClass =
@@ -1079,78 +526,16 @@ function OpsSplit({
           />
         </div>
         <MediaDetailsTabs details={details} frameClassName={frameClass}>
-          <Frame src={src} video poster={poster} />
+          <Frame src={src} poster={poster} />
         </MediaDetailsTabs>
       </div>
     </section>
   );
 }
 
-function CalmBeat({
-  id,
-  title,
-  subtitle,
-  src,
-  poster,
-}: {
-  id: string;
-  title?: string;
-  subtitle?: string;
-  src: string;
-  poster?: string;
-}) {
-  const ref = useRef<HTMLElement>(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    if (prefersReducedMotion()) {
-      setShown(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        setShown(true);
-        observer.disconnect();
-      },
-      { threshold: 0.2 },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <section
-      id={id}
-      ref={ref}
-      className="scroll-mt-20 bg-black px-6 py-16 md:px-16 md:py-24"
-    >
-      {title ? (
-        <Headline
-          bounce
-          text={title}
-        />
-      ) : null}
-      {subtitle ? <Subtitle text={subtitle} className="mb-8 md:mb-10" /> : null}
-      <div
-        className={cn(
-          "relative mx-auto aspect-video max-w-[1280px] overflow-hidden rounded-[10px] bg-[#0b0b0b] shadow-[0_0_28px_rgba(61,184,207,0.45),0_12px_40px_rgba(0,0,0,0.6)] transition duration-[900ms] ease-out",
-          title ? "mt-8 md:mt-10" : "",
-          shown ? "translate-y-0 scale-100 opacity-100" : "translate-y-8 scale-[0.96] opacity-0",
-        )}
-      >
-        <Frame src={src} video poster={poster} />
-      </div>
-    </section>
-  );
-}
-
 function GateHero({ children }: { children?: ReactNode }) {
-  const media = useMedia();
   const videoRef = useRef<HTMLVideoElement>(null);
-  useVisiblePlayback(videoRef, true);
+  useVisiblePlayback(videoRef);
 
   useEffect(() => {
     const reduced = window.matchMedia(
@@ -1175,8 +560,8 @@ function GateHero({ children }: { children?: ReactNode }) {
         <div className="sticky top-0 h-screen w-full overflow-hidden">
           <video
             ref={videoRef}
-            src={media.cameras}
-            poster={media.camerasPoster}
+            src={MEDIA.cameras}
+            poster={MEDIA.camerasPoster}
             loop
             muted
             playsInline
@@ -1208,95 +593,34 @@ function GateHero({ children }: { children?: ReactNode }) {
 const PLATFORM_DESCRIPTION_CLASS = "text-[18px] leading-relaxed text-white/85 md:text-[20px]";
 
 function PlatformShowcase({
-  variant = "a",
-  id,
-  title: headline,
-  subtitle,
-  src,
-  poster,
-  video = true,
+  id, title, subtitle, src, poster,
 }: {
-  variant?: NonNullable<GothamMode["explorerLayout"]>;
   id: string;
   title: string;
   subtitle: string;
   src: string;
-  poster?: string;
-  video?: boolean;
+  poster: string;
 }) {
-  const centered = variant === "a";
-  const sideBySide = variant === "b";
-  const floating = variant === "c";
-
-  const titleText = headline.replace(/\s+/g, " ");
-  const title = centered ? (
-    <Headline text={titleText} className="platform-feature-title" />
-  ) : (
-    <h2 className="text-2xl font-semibold leading-tight text-white md:text-4xl">
-      {titleText}
-    </h2>
-  );
-  const description = (
-    <p className={cn(
-      "mt-3",
-      PLATFORM_DESCRIPTION_CLASS,
-      centered && "mx-auto max-w-5xl lg:leading-8",
-      centered && id !== "workflow-engine" && "lg:text-[22px]",
-    )}>
-      {subtitle}
-    </p>
-  );
-
   return (
-    <section
-      id={id}
-      className="scroll-mt-16 bg-black px-4 pb-24 pt-10 md:px-12 md:pt-16"
-    >
-      <div className={cn(
-        "mx-auto",
-        sideBySide ? "max-w-7xl lg:grid lg:grid-cols-[1fr_2.5fr] lg:gap-10" : "text-center",
-        centered && "max-w-[76rem]",
-        floating && "max-w-5xl",
-      )}>
-        {floating && <div className="mx-auto mb-5 max-w-2xl">{description}</div>}
-        <div className={cn(
-          "mb-4 bg-black py-3",
-          !centered && "sticky top-16 z-10",
-          sideBySide && "text-center lg:top-24 lg:mb-0 lg:self-start lg:text-left",
+    <section id={id} className="scroll-mt-16 bg-black px-4 pb-24 pt-10 md:px-12 md:pt-16">
+      <div className="mx-auto mb-4 max-w-[76rem] py-3 text-center">
+        <Headline text={title} className="platform-feature-title" />
+        <p className={cn(
+          "mx-auto mt-3 max-w-5xl lg:leading-8",
+          PLATFORM_DESCRIPTION_CLASS,
+          id !== "workflow-engine" && "lg:text-[22px]",
         )}>
-          {floating ? (
-            <div className="mx-auto w-fit rounded-xl border border-cyan-300/30 bg-slate-900 px-5 py-3 shadow-lg">
-              {title}
-            </div>
-          ) : (
-            <>
-              {title}
-              {centered && description}
-              {sideBySide && <div className="hidden lg:block">{description}</div>}
-            </>
-          )}
-        </div>
-        <div className={cn("min-w-0", centered && "mx-auto max-w-5xl")}>
-          {sideBySide && <div className="mx-auto mb-6 max-w-2xl text-center lg:hidden">{description}</div>}
-          <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-[#071014]">
-            <Frame src={src} poster={poster} video={video} contain />
-          </div>
-        </div>
+          {subtitle}
+        </p>
+      </div>
+      <div className="relative mx-auto aspect-video max-w-5xl overflow-hidden rounded-xl border border-white/10 bg-[#071014]">
+        <Frame src={src} poster={poster} />
       </div>
     </section>
   );
 }
 
-export function LandingGothamScroll({ mode = {} }: { mode?: GothamMode }) {
-  return (
-    <GothamModeContext.Provider value={mode}>
-      <LandingGothamScrollBody />
-    </GothamModeContext.Provider>
-  );
-}
-
 function ScrollNavigation() {
-  const mode = useContext(GothamModeContext);
   const [showSiteNav, setShowSiteNav] = useState(false);
   const [activeNavHref, setActiveNavHref] = useState<string | null>(null);
   useEffect(() => {
@@ -1304,55 +628,58 @@ function ScrollNavigation() {
     const segments = SCROLL_NAV_SEGMENTS.map(({ id, href }) => ({
       element: document.getElementById(id),
       href,
+      top: Infinity,
     }));
+    let navStart = 0;
+    let markerOffset = 0;
+    let previousHref: string | null = null;
+    let solid = false;
     const syncScrollState = () => {
-      if (gate) {
-        const bottom = gate.getBoundingClientRect().bottom;
-        setShowSiteNav(bottom < window.innerHeight * 0.42);
+      const y = window.scrollY;
+      if (solid !== (y > navStart)) {
+        solid = y > navStart;
+        setShowSiteNav(solid);
       }
 
-      const marker = window.innerHeight * 0.38;
+      const marker = y + markerOffset;
       let href: string | null = null;
       for (const segment of segments) {
-        if (!segment.element) continue;
-        if (segment.element.getBoundingClientRect().top > marker) break;
+        if (segment.top > marker) break;
         href = segment.href;
       }
-      setActiveNavHref(href);
+      if (previousHref !== href) {
+        previousHref = href;
+        setActiveNavHref(href);
+      }
     };
 
-    let raf = 0;
-    const onScroll = mode.smooth
-      ? () => {
-          if (raf) return;
-          raf = requestAnimationFrame(() => {
-            raf = 0;
-            syncScrollState();
-          });
-        }
-      : syncScrollState;
+    // Section positions only change when the layout changes.
+    const measure = () => {
+      const y = window.scrollY;
+      markerOffset = window.innerHeight * 0.38;
+      if (gate) navStart = gate.getBoundingClientRect().bottom + y - window.innerHeight * 0.42;
+      for (const segment of segments) {
+        if (segment.element) segment.top = segment.element.getBoundingClientRect().top + y;
+      }
+      syncScrollState();
+    };
 
-    syncScrollState();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    measure();
+    window.addEventListener("scroll", syncScrollState, { passive: true });
+    window.addEventListener("resize", measure);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      cancelAnimationFrame(raf);
+      observer.disconnect();
+      window.removeEventListener("scroll", syncScrollState);
+      window.removeEventListener("resize", measure);
     };
-  }, [mode.smooth]);
+  }, []);
 
   return <LandingPillHeader solid={showSiteNav} activeHref={activeNavHref} />;
 }
 
-function LandingGothamScrollBody() {
-  const mode = useContext(GothamModeContext);
-  const MEDIA = useMedia();
-  const FeatureSection = mode.calm
-    ? CalmBeat
-    : mode.explorerLayout === "a" ? PlatformShowcase : AuraReveal;
-  const OperationalViewSection = mode.explorerLayout === "a" ? PlatformShowcase : HexReveal;
-
+export function LandingGothamScroll() {
   return (
     <div className="relative bg-black text-white">
       <ScrollNavigation />
@@ -1377,46 +704,33 @@ function LandingGothamScrollBody() {
         </section>
       </GateHero>
 
-      {mode.calm ? (
-        <CalmBeat
-          id="scroll-floor"
-          title={"One Unified Operational View,\nfor every site, every asset"}
-          subtitle={"See the location, status, relationships, and active incidents of assets across\nall your operations—from a regional overview down to an individual device."}
-          src={MEDIA.floor}
-          poster={MEDIA.floorPoster}
-        />
-      ) : (
-        <>
-          <OperationalViewSection
-            id="scroll-floor"
-            title={"One Unified Operational View,\nfor every site, every asset"}
-            subtitle={"See the location, status, relationships, and active incidents of assets across\nall your operations—from a regional overview down to an individual device."}
-            src={MEDIA.floor}
-            poster={MEDIA.floorPoster}
-          />
-
-          <SectionGap />
-        </>
-      )}
-      <FeatureSection
+      <PlatformShowcase
+        id="scroll-floor"
+        title="One Unified Operational View, for every site, every asset"
+        subtitle="See the location, status, relationships, and active incidents of assets across all your operations—from a regional overview down to an individual device."
+        src={MEDIA.floor}
+        poster={MEDIA.floorPoster}
+      />
+      <SectionGap />
+      <PlatformShowcase
         id="workflow-engine"
-        title={"Dynamic Workflow Engine\nfor daily operations and critical incidents"}
+        title="Dynamic Workflow Engine for daily operations and critical incidents"
         subtitle="Create on-screen standard operating procedures (SOPs) that guide operators through each step and bring controls from multiple systems together. Track completed steps to support compliance and manage risk."
         src={MEDIA.workflow}
         poster={MEDIA.workflowPoster}
       />
-      {!mode.calm && <SectionGap />}
-      <FeatureSection
+      <SectionGap />
+      <PlatformShowcase
         id="mobile-app"
-        title={"Advanced Mobile App\nfor every field operation"}
+        title="Advanced Mobile App for every field operation"
         subtitle="Field teams can check patrol routes, respond to alerts, and send incident reports to the control room from their phones."
         src={MEDIA.mobile}
         poster={MEDIA.mobilePoster}
       />
-      {!mode.calm && <SectionGap />}
-      <FeatureSection
+      <SectionGap />
+      <PlatformShowcase
         id="aura"
-        title={"Meet AURA, your AI\noperations assistant"}
+        title="Meet AURA, your AI operations assistant"
         subtitle="Get clear answers and practical guidance at your fingertips with natural language."
         src={MEDIA.aura}
         poster={MEDIA.auraPoster}
@@ -1456,6 +770,7 @@ function LandingGothamScrollBody() {
           id="scroll-fire"
           title={"Fire\non the site"}
           src={MEDIA.fire}
+          poster={MEDIA.firePoster}
           details={FILM_DETAILS.fire}
         />
         <OpsSplit
@@ -1514,18 +829,12 @@ function LandingGothamScrollBody() {
           ))}
         </div>
 
-        <a
-          href={`mailto:${EMAIL}`}
-          className="group flex items-center justify-between border-t border-white/10 pt-6 text-sm"
-        >
-          <span>
-            <span className="font-semibold text-white">General enquiries</span>
-            <span className="ml-3 text-secondary">{EMAIL}</span>
-          </span>
-          <span className="text-secondary transition group-hover:translate-x-1">
-            →
-          </span>
-        </a>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 pt-6 text-sm">
+          <span className="font-semibold text-white">General enquiries</span>
+          <a href={`mailto:${EMAIL}`} className="text-secondary hover:underline">
+            {EMAIL}
+          </a>
+        </div>
       </section>
     </div>
   );

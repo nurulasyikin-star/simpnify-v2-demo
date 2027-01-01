@@ -8,11 +8,8 @@ import type {
   CarouselSlide,
   CompanyStat,
   HubCard,
-  ImageFeature,
   LifecycleStage,
   PipelineStep,
-  SiteChallenge,
-  WhySimpnifyPoint,
   Workspace,
 } from "./types";
 
@@ -35,154 +32,11 @@ export const COMPANY_STATS: CompanyStat[] = [
   },
 ];
 
-export const CUSTOMER_CHALLENGES = [
-  {
-    number: "01",
-    title: "Fragmented context",
-    description:
-      "Operators reconstruct the event across screens, calls and logs.",
-  },
-  {
-    number: "02",
-    title: "Unclear ownership",
-    description:
-      "Handoffs make it harder to know who is acting and what is still open.",
-  },
-  {
-    number: "03",
-    title: "Inconsistent evidence",
-    description:
-      "The shift ends; the investigation is still looking for the facts.",
-  },
-] as const;
-
 export const PLATFORM_INTRO = {
   eyebrow: "INTRO",
   title: "Unified Operations Platform",
   subtitle: "For AI Security & Control",
-  description: "",
-  image: "/platform/our-platform-site/monitor-gui.png",
-  alt: "Simpnify unified monitoring console showing cameras, maps and alerts on a control room GUI",
 };
-
-export const PLATFORM_SOLUTION = {
-  eyebrow: "THE SOLUTION",
-  title: "One platform to integrate, manage and control",
-  description:
-    "Simpnify is a platform designed to revolutionize the way you integrate, manage and control your security applications and devices. Our platform provides you with an intuitive and user-friendly interface, allowing for the integration of multiple unconnected security applications and devices. We are committed to providing you with the best user experience, ensuring that you can easily manage and control your security needs. Simpnify enables numerous organizational benefits, including increased control, improved situation awareness and management reporting. Ultimately, these solutions allow organizations to reduce costs through improved efficiency and to improve security through increased intelligence.",
-  images: [
-    {
-      src: "/platform/our-platform-site/simpnify-solution.png",
-      alt: "Simpnify platform dashboard unifying security systems on desktop",
-    },
-    {
-      src: "/platform/our-platform-site/solution-mobile.png",
-      alt: "Simpnify platform experience on mobile for field and on-the-go access",
-    },
-  ],
-};
-
-export const SITE_CHALLENGES: SiteChallenge[] = [
-  {
-    number: "01",
-    title: "One-site operation",
-    description:
-      "Integrating multiple unconnected security applications and devices takes a sophisticated approach to networking and secure architecture — and that security has to hold up over time.",
-    image: "/platform/our-platform-site/one-site.png",
-    alt: "Single-site security operation combining multiple connected systems",
-  },
-  {
-    number: "02",
-    title: "Multi-site operation",
-    description:
-      "Multiple sites with different branded systems are hard to unify — especially when systems aren't compatible. Scalability, data unification and security all have to be considered together.",
-    image: "/platform/our-platform-site/multi-site.png",
-    alt: "Multiple sites with different branded security systems being unified",
-  },
-  {
-    number: "03",
-    title: "Security convergence requirement",
-    description:
-      "CISA's Cybersecurity and Physical Security Convergence guidance protects critical assets, detects and responds to threats quickly, and keeps operations secure — organizations should review and implement it.",
-    image: "/platform/our-platform-site/cisa-convergence.png",
-    alt: "CISA cybersecurity and physical security convergence diagram",
-  },
-];
-
-export const UNIFIED_OPERATION_ITEMS = [
-  "Multiple sites",
-  "Multiple different brands of CCTV VMS software",
-  "Multiple different brands of Access Control software",
-  "Multiple different brands of video analytics software",
-  "Multiple different brands of cyber security software",
-  "Multiple different brands of BMS, ICS software",
-  "Multiple sites following operating procedures with the same high standard & governance",
-  "And more…",
-] as const;
-
-export const WHY_SIMPNIFY_POINTS: WhySimpnifyPoint[] = [
-  {
-    title: "Unified threats & risks management",
-    description:
-      "Ensures physical and cyber assets are secure under one collaborative platform.",
-  },
-  {
-    title: "Fulfils the latest requirement of CISA",
-    description:
-      "Meets current CISA cybersecurity and physical security convergence guidance.",
-  },
-  {
-    title: "Streamlines JESIP",
-    description:
-      "Joint Emergency Services Interoperability Principles, implemented through the Joint Decision Model (JDM).",
-  },
-];
-
-export const USER_CONFIGURABLE_SOP: ImageFeature = {
-  eyebrow: "USER CONFIGURABLE SOP",
-  title: "Workflow and alarm rules, in the hands of the end user",
-  points: [
-    "Complete SOP, Workflow and Alarm Rules customization are in the hand of the end user.",
-    "Create powerful and flexible processes and procedures to deal with events.",
-    "Policies are set up using workflows which link to all physical and cyber assets.",
-    "Enable auto-resolve of low level incidents (e.g. maintenance, etc.).",
-    "Combine multiple video analytics + sensors to automate daily tasks.",
-  ],
-  image: "/platform/our-platform-site/workflow-builder.png",
-  alt: "Workflow builder for configuring SOPs and alarm rules",
-};
-
-export const DIGITAL_TWIN_FEATURE: ImageFeature = {
-  eyebrow: "DIGITAL TWIN (3D ENGINES INTEGRATION)",
-  title: "Real-time, interactive 3D models of every critical asset",
-  points: [
-    "Real-Time, Interactive 3D Models: dynamic 3D representations of physical assets and environments.",
-    "Enhanced Planning and Monitoring: efficient planning and continuous monitoring of critical infrastructure.",
-    "Emergency Response: improved management and responsiveness in emergency situations.",
-    "Seamless Integration: works within a consolidated platform across IoT, Security, Fire, Disaster, Energy and Building Management.",
-    "Advanced Visualization: a sophisticated visualization tool for better situational awareness and decision-making.",
-  ],
-  image: "/platform/our-platform-site/digital-twin.png",
-  alt: "Digital twin 3D model of a facility for real-time monitoring",
-};
-
-export const VALUE_PILLARS = [
-  {
-    title: "See the context",
-    description:
-      "Bring authorized incidents, devices, maps and video together.",
-  },
-  {
-    title: "Coordinate the action",
-    description:
-      "Give operators and responders clear tasks and controlled procedures.",
-  },
-  {
-    title: "Keep the proof",
-    description:
-      "Preserve reports, evidence and the history needed for review.",
-  },
-] as const;
 
 export const INCIDENT_LIFECYCLE: LifecycleStage[] = [
   {
